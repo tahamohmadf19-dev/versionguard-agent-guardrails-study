@@ -14,7 +14,7 @@ import {
 const tempDirs: string[] = [];
 
 function initTempGitRepo(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-git-policy-'));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'vg-git-policy-')));
   tempDirs.push(dir);
   const git = (args: string[]): void => {
     execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], {
