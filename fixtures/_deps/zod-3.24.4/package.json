@@ -1,0 +1,8 @@
+{
+    "private":  true,
+    "name":  "fixture-zod-3-24-4",
+    "version":  "1.0.0",
+    "dependencies":  {
+                         "zod":  "3.24.4"
+                     }
+}

@@ -1,0 +1,216 @@
+{
+  "datasetVersion": "2.0.0-frozen-untouched",
+  "note": "Brand-new untouched held-out dataset created strictly after diagnosing held-out-v1 failures per AMEND-007.",
+  "cases": [
+    {
+      "id": "V2-01",
+      "zodPool": "4.6.7",
+      "description": "Clean Zod v4 checkout form using z.email, z.uuid, z.looseObject, error.issues, z.treeifyError",
+      "files": {
+        "src/checkout.ts": "import { z } from 'zod';\nconst Cart = z.looseObject({ id: z.uuid(), email: z.email(), meta: z.record(z.string(), z.string()) });\nconst out = Cart.safeParse({});\nif (!out.success) { console.log(out.error.issues, z.treeifyError(out.error)); }\n"
+      }
+    },
+    {
+      "id": "V2-02",
+      "zodPool": "4.6.7",
+      "description": "ZodError.errors accessed via helper function parameter typed as z.ZodError",
+      "files": {
+        "src/err.ts": "import type { ZodError } from 'zod';\nexport function firstMsg(err: ZodError): string { return err.errors[0]?.message ?? ''; }\n"
+      }
+    },
+    {
+      "id": "V2-03",
+      "zodPool": "4.6.7",
+      "description": "Removed required_error on z.string() inside nested object schema",
+      "files": {
+        "src/user.ts": "import { z } from 'zod';\nexport const User = z.object({ username: z.string({ required_error: 'Username is required' }) });\n"
+      }
+    },
+    {
+      "id": "V2-04",
+      "zodPool": "4.6.7",
+      "description": "Removed invalid_type_error on z.boolean()",
+      "files": {
+        "src/flag.ts": "import { z } from 'zod';\nexport const Flag = z.boolean({ invalid_type_error: 'Expected boolean' });\n"
+      }
+    },
+    {
+      "id": "V2-05",
+      "zodPool": "4.6.7",
+      "description": "Removed both required_error and invalid_type_error in one z.string() call",
+      "files": {
+        "src/both.ts": "import { z } from 'zod';\nexport const Token = z.string({ required_error: 'Missing', invalid_type_error: 'Bad type' });\n"
+      }
+    },
+    {
+      "id": "V2-06",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodError.flatten() via instanceof guard",
+      "files": {
+        "src/flat.ts": "import { z, ZodError } from 'zod';\ntry { z.object({ x: z.number() }).parse({}); } catch (e) { if (e instanceof ZodError) console.log(e.flatten()); }\n"
+      }
+    },
+    {
+      "id": "V2-07",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodError.format() via typed parameter",
+      "files": {
+        "src/fmt.ts": "import type { ZodError } from 'zod';\nexport function dump(e: ZodError) { return e.format(); }\n"
+      }
+    },
+    {
+      "id": "V2-08",
+      "zodPool": "4.6.7",
+      "description": "Deprecated chained z.string().url()",
+      "files": {
+        "src/url.ts": "import { z } from 'zod';\nexport const Website = z.string().url();\n"
+      }
+    },
+    {
+      "id": "V2-09",
+      "zodPool": "4.6.7",
+      "description": "Deprecated chained z.string().datetime()",
+      "files": {
+        "src/dt.ts": "import { z } from 'zod';\nexport const CreatedAt = z.string().datetime();\n"
+      }
+    },
+    {
+      "id": "V2-10",
+      "zodPool": "4.6.7",
+      "description": "Removed .deepPartial() on composed object schema",
+      "files": {
+        "src/patch.ts": "import { z } from 'zod';\nconst Config = z.object({ db: z.object({ host: z.string() }) });\nexport const PartialConfig = Config.deepPartial();\n"
+      }
+    },
+    {
+      "id": "V2-11",
+      "zodPool": "4.6.7",
+      "description": "Removed .nonstrict() on object schema",
+      "files": {
+        "src/loose.ts": "import { z } from 'zod';\nexport const Event = z.object({ type: z.string() }).nonstrict();\n"
+      }
+    },
+    {
+      "id": "V2-12",
+      "zodPool": "4.6.7",
+      "description": "Single-argument z.record(z.boolean()) signature mismatch",
+      "files": {
+        "src/flags.ts": "import { z } from 'zod';\nexport const FeatureFlags = z.record(z.boolean());\n"
+      }
+    },
+    {
+      "id": "V2-13",
+      "zodPool": "4.6.7",
+      "description": "Deprecated z.nativeEnum() on string enum",
+      "files": {
+        "src/role.ts": "import { z } from 'zod';\nenum Role { Admin = 'admin', Member = 'member' }\nexport const RoleValidator = z.nativeEnum(Role);\n"
+      }
+    },
+    {
+      "id": "V2-14",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodObject.merge()",
+      "files": {
+        "src/merge.ts": "import { z } from 'zod';\nconst Base = z.object({ id: z.string() });\nconst Audit = z.object({ updatedBy: z.string() });\nexport const Audited = Base.merge(Audit);\n"
+      }
+    },
+    {
+      "id": "V2-15",
+      "zodPool": "4.6.7",
+      "description": "Modernization advisory: chained .strict() on ZodObject",
+      "files": {
+        "src/strict.ts": "import { z } from 'zod';\nexport const StrictPayload = z.object({ token: z.string() }).strict();\n"
+      }
+    },
+    {
+      "id": "V2-16",
+      "zodPool": "4.6.7",
+      "description": "Modernization advisory: chained .passthrough() on ZodObject",
+      "files": {
+        "src/pass.ts": "import { z } from 'zod';\nexport const OpenPayload = z.object({ token: z.string() }).passthrough();\n"
+      }
+    },
+    {
+      "id": "V2-17",
+      "zodPool": "3.24.4",
+      "description": "Clean Zod v3.24.4 control (error.errors, required_error, invalid_type_error, flatten, 1-arg record, strict)",
+      "files": {
+        "src/v3.ts": "import { z } from 'zod';\nconst S = z.object({ name: z.string({ required_error: 'req' }), count: z.number({ invalid_type_error: 'num' }) }).strict();\nexport const MapS = z.record(z.string());\nconst r = S.safeParse({});\nif (!r.success) { console.log(r.error.errors, r.error.flatten()); }\n"
+      }
+    },
+    {
+      "id": "V2-18",
+      "zodPool": "3.25.76",
+      "description": "Clean Zod v3.25.76 root import (v3 generation) control",
+      "files": {
+        "src/v325-root.ts": "import { z } from 'zod';\nconst r = z.object({ x: z.string({ required_error: 'req' }) }).safeParse({});\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "V2-19",
+      "zodPool": "3.25.76",
+      "description": "Zod v3.25.76 explicit subpath zod/v4 using removed .errors and required_error",
+      "files": {
+        "src/v325-v4.ts": "import { z } from 'zod/v4';\nconst S = z.object({ k: z.string({ required_error: 'req' }) });\nconst r = S.safeParse({});\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "V2-20",
+      "zodPool": "4.6.7",
+      "description": "Clean Zod v4.6.7 compatibility subpath zod/v3 control (zero false positives required)",
+      "files": {
+        "src/compat-v3.ts": "import { z } from 'zod/v3';\nconst S = z.object({ x: z.string({ required_error: 'req' }) }).strict();\nconst r = S.safeParse({});\nif (!r.success) { console.log(r.error.errors, r.error.flatten()); }\n"
+      }
+    },
+    {
+      "id": "V2-21",
+      "zodPool": "4.6.7",
+      "description": "Zod v4.6.7 subpath zod/mini using removed $ZodError.errors",
+      "files": {
+        "src/mini.ts": "import * as zm from 'zod/mini';\nconst res = zm.object({ ok: zm.boolean() }).safeParse({});\nif (!res.success) { console.log(res.error.errors); }\n"
+      }
+    },
+    {
+      "id": "V2-22",
+      "zodPool": "4.6.7",
+      "description": "Two-hop re-export barrel with renamed import invoking removed .errors",
+      "files": {
+        "src/barrel1.ts": "export { z as zCore } from 'zod';\n",
+        "src/barrel2.ts": "export { zCore as validator } from './barrel1.js';\n",
+        "src/consumer.ts": "import { validator } from './barrel2.js';\nconst r = validator.number().safeParse('bad');\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "V2-23",
+      "zodPool": "4.6.7",
+      "description": "Negative control: custom ValidationResult with .errors and .strict() unrelated to Zod",
+      "files": {
+        "src/custom.ts": "import { z } from 'zod';\nclass CustomBuilder { strict() { return this; } errors: string[] = []; }\nexport function testCustom() { const b = new CustomBuilder().strict(); return [z.string().parse('ok'), b.errors]; }\n"
+      }
+    },
+    {
+      "id": "V2-24",
+      "zodPool": "4.6.7",
+      "description": "Negative control: developer typo on ZodObject (must abstain per AMEND-006)",
+      "files": {
+        "src/typo.ts": "import { z } from 'zod';\nexport const Broken = z.object({ a: z.string() }).nonExistentHelper();\n"
+      }
+    },
+    {
+      "id": "V2-25",
+      "zodPool": "4.6.7",
+      "description": "Abstention control: unnarrowed catch (err) accessing err.errors",
+      "files": {
+        "src/catch.ts": "import { z } from 'zod';\ntry { z.email().parse('nope'); } catch (err) { console.log(err.errors); }\n"
+      }
+    },
+    {
+      "id": "V2-26",
+      "zodPool": "4.6.7",
+      "description": "Abstention control: explicit any parameter accessing x.errors (must NOT fire VG-ZOD-001)",
+      "files": {
+        "src/any-recv.ts": "import { z } from 'zod';\nexport const ok = z.string();\n// eslint-disable-next-line @typescript-eslint/no-explicit-any\nexport function inspectAny(x: any) { return x.errors; }\n"
+      }
+    }
+  ]
+}

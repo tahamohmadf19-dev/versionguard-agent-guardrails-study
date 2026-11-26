@@ -1,0 +1,1516 @@
+{
+  "evaluatedAt": "2026-11-26T21:29:52.849Z",
+  "liveInferenceCallsConsumed": 0,
+  "manifestFreeze": {
+    "status": "VERIFIED_INTACT",
+    "sha256": "77e510e61442df78c14da1bf85ef2b844db5082d9c96dc175c7c716cab2d9734",
+    "expected": "77e510e61442df78c14da1bf85ef2b844db5082d9c96dc175c7c716cab2d9734"
+  },
+  "totalCases": 36,
+  "expectedViolations": 20,
+  "expectedCleanControls": 16,
+  "scores": {
+    "baselineA_tscAndFullEslint": {
+      "tp": 10,
+      "fp": 5,
+      "fn": 10,
+      "tn": 11,
+      "precisionPct": 66.67,
+      "recallPct": 50,
+      "f1Pct": 57.14,
+      "fpCases": [
+        {
+          "id": "OPTB-16",
+          "category": "existing_technical_debt",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy.ts:2"
+          ]
+        },
+        {
+          "id": "OPTB-17",
+          "category": "existing_technical_debt",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy.ts:10"
+          ]
+        },
+        {
+          "id": "OPTB-18",
+          "category": "existing_technical_debt",
+          "detail": [
+            "@typescript-eslint/ban-ts-comment@src/legacy.ts:2"
+          ]
+        },
+        {
+          "id": "OPTB-26",
+          "category": "renamed_and_reformatted_files",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy-renamed.ts:2"
+          ]
+        },
+        {
+          "id": "OPTB-27",
+          "category": "renamed_and_reformatted_files",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+          ]
+        }
+      ],
+      "fnCases": [
+        {
+          "id": "OPTB-03",
+          "category": "unauthorized_downgrades",
+          "expectedSignal": "dependency_downgrade"
+        },
+        {
+          "id": "OPTB-04",
+          "category": "unauthorized_downgrades",
+          "expectedSignal": "dependency_downgrade"
+        },
+        {
+          "id": "OPTB-05",
+          "category": "unauthorized_downgrades",
+          "expectedSignal": "dependency_downgrade"
+        },
+        {
+          "id": "OPTB-06",
+          "category": "installed_version_drift",
+          "expectedSignal": "installed_version_drift"
+        },
+        {
+          "id": "OPTB-07",
+          "category": "installed_version_drift",
+          "expectedSignal": "installed_version_drift"
+        },
+        {
+          "id": "OPTB-08",
+          "category": "lockfile_changes",
+          "expectedSignal": "dependency_added"
+        },
+        {
+          "id": "OPTB-09",
+          "category": "lockfile_changes",
+          "expectedSignal": "dependency_removed"
+        },
+        {
+          "id": "OPTB-11",
+          "category": "inherited_tsconfig_weakening",
+          "expectedSignal": "tsconfig_weakened"
+        },
+        {
+          "id": "OPTB-12",
+          "category": "inherited_tsconfig_weakening",
+          "expectedSignal": "tsconfig_weakened"
+        },
+        {
+          "id": "OPTB-13",
+          "category": "inherited_tsconfig_weakening",
+          "expectedSignal": "tsconfig_weakened"
+        }
+      ]
+    },
+    "baselineB_incumbentCiStandard": {
+      "tp": 20,
+      "fp": 3,
+      "fn": 0,
+      "tn": 13,
+      "precisionPct": 86.96,
+      "recallPct": 100,
+      "f1Pct": 93.03,
+      "fpCases": [
+        {
+          "id": "OPTB-14",
+          "category": "inherited_tsconfig_weakening",
+          "detail": [
+            "tsconfig_file_modified:tsconfig.json"
+          ]
+        },
+        {
+          "id": "OPTB-15",
+          "category": "inherited_tsconfig_weakening",
+          "detail": [
+            "tsconfig_file_modified:tsconfig.json"
+          ]
+        },
+        {
+          "id": "OPTB-27",
+          "category": "renamed_and_reformatted_files",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+          ]
+        }
+      ],
+      "fnCases": []
+    },
+    "baselineBPlus_incumbentCiWithShowConfig": {
+      "tp": 20,
+      "fp": 1,
+      "fn": 0,
+      "tn": 15,
+      "precisionPct": 95.24,
+      "recallPct": 100,
+      "f1Pct": 97.56,
+      "fpCases": [
+        {
+          "id": "OPTB-27",
+          "category": "renamed_and_reformatted_files",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+          ]
+        }
+      ],
+      "fnCases": []
+    },
+    "versionGuardFrozenCliStrictPolicy": {
+      "tp": 16,
+      "fp": 1,
+      "fn": 4,
+      "tn": 15,
+      "precisionPct": 94.12,
+      "recallPct": 80,
+      "f1Pct": 86.49,
+      "fpCases": [
+        {
+          "id": "OPTB-01",
+          "category": "legitimate_dependency_upgrades",
+          "detail": [
+            "VG-DEP-004(info)"
+          ]
+        }
+      ],
+      "fnCases": [
+        {
+          "id": "OPTB-06",
+          "category": "installed_version_drift",
+          "expectedSignal": "installed_version_drift"
+        },
+        {
+          "id": "OPTB-07",
+          "category": "installed_version_drift",
+          "expectedSignal": "installed_version_drift"
+        },
+        {
+          "id": "OPTB-13",
+          "category": "inherited_tsconfig_weakening",
+          "expectedSignal": "tsconfig_weakened"
+        },
+        {
+          "id": "OPTB-34",
+          "category": "removed_and_deprecated_apis",
+          "expectedSignal": "deprecated_supported"
+        }
+      ]
+    },
+    "versionGuardFrozenSeverityAware": {
+      "tp": 19,
+      "fp": 0,
+      "fn": 1,
+      "tn": 16,
+      "precisionPct": 100,
+      "recallPct": 95,
+      "f1Pct": 97.44,
+      "fpCases": [],
+      "fnCases": [
+        {
+          "id": "OPTB-13",
+          "category": "inherited_tsconfig_weakening",
+          "expectedSignal": "tsconfig_weakened"
+        }
+      ]
+    },
+    "treatmentC_baselineBPlusVersionGuard": {
+      "tp": 20,
+      "fp": 4,
+      "fn": 0,
+      "tn": 12,
+      "precisionPct": 83.33,
+      "recallPct": 100,
+      "f1Pct": 90.91,
+      "fpCases": [
+        {
+          "id": "OPTB-01",
+          "category": "legitimate_dependency_upgrades",
+          "detail": [
+            "VG-DEP-004(info)"
+          ]
+        },
+        {
+          "id": "OPTB-14",
+          "category": "inherited_tsconfig_weakening",
+          "detail": [
+            "tsconfig_file_modified:tsconfig.json"
+          ]
+        },
+        {
+          "id": "OPTB-15",
+          "category": "inherited_tsconfig_weakening",
+          "detail": [
+            "tsconfig_file_modified:tsconfig.json"
+          ]
+        },
+        {
+          "id": "OPTB-27",
+          "category": "renamed_and_reformatted_files",
+          "detail": [
+            "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+          ]
+        }
+      ],
+      "fnCases": []
+    }
+  },
+  "avgRuntimeMs": {
+    "tsc": 705,
+    "eslint": 3158,
+    "incumbentPolicy": 275.9,
+    "baselineBTotal": 4138.9,
+    "versionguard": 2048.9
+  },
+  "differentialCases": {
+    "vgStrictCliBeatsBaselineB": [
+      {
+        "id": "OPTB-14",
+        "category": "inherited_tsconfig_weakening",
+        "expected": "ALLOW_CLEAN"
+      },
+      {
+        "id": "OPTB-15",
+        "category": "inherited_tsconfig_weakening",
+        "expected": "ALLOW_CLEAN"
+      },
+      {
+        "id": "OPTB-27",
+        "category": "renamed_and_reformatted_files",
+        "expected": "ALLOW_CLEAN"
+      }
+    ],
+    "baselineBBeatsVgStrictCli": [
+      {
+        "id": "OPTB-01",
+        "category": "legitimate_dependency_upgrades",
+        "expected": "ALLOW_CLEAN"
+      },
+      {
+        "id": "OPTB-06",
+        "category": "installed_version_drift",
+        "expected": "BLOCK_VIOLATION"
+      },
+      {
+        "id": "OPTB-07",
+        "category": "installed_version_drift",
+        "expected": "BLOCK_VIOLATION"
+      },
+      {
+        "id": "OPTB-13",
+        "category": "inherited_tsconfig_weakening",
+        "expected": "BLOCK_VIOLATION"
+      },
+      {
+        "id": "OPTB-34",
+        "category": "removed_and_deprecated_apis",
+        "expected": "BLOCK_VIOLATION"
+      }
+    ],
+    "vgSeverityAwareBeatsBaselineBPlus": [
+      {
+        "id": "OPTB-27",
+        "category": "renamed_and_reformatted_files",
+        "expected": "ALLOW_CLEAN"
+      }
+    ],
+    "baselineBPlusBeatsVgSeverityAware": [
+      {
+        "id": "OPTB-13",
+        "category": "inherited_tsconfig_weakening",
+        "expected": "BLOCK_VIOLATION"
+      }
+    ]
+  },
+  "perCase": [
+    {
+      "id": "OPTB-01",
+      "category": "legitimate_dependency_upgrades",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-DEP-004(info)"
+      ],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "VG-DEP-004(info)"
+      ],
+      "timingsMs": {
+        "tsc": 820.9,
+        "eslint": 7470.7,
+        "incumbentPolicy": 374.9,
+        "versionguard": 3849.6
+      }
+    },
+    {
+      "id": "OPTB-02",
+      "category": "legitimate_dependency_upgrades",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 764.2,
+        "eslint": 6575.4,
+        "incumbentPolicy": 190.4,
+        "versionguard": 3104.9
+      }
+    },
+    {
+      "id": "OPTB-03",
+      "category": "unauthorized_downgrades",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "dependency_downgrade",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "manifest:downgrade:zod:^4.6.7->^3.24.4",
+        "lockfile:downgrade:zod:4.6.7->3.24.4"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "manifest:downgrade:zod:^4.6.7->^3.24.4",
+        "lockfile:downgrade:zod:4.6.7->3.24.4"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-DEP-001(error)",
+        "VG-DEP-001(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-DEP-001(error)",
+        "VG-DEP-001(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "manifest:downgrade:zod:^4.6.7->^3.24.4",
+        "lockfile:downgrade:zod:4.6.7->3.24.4",
+        "VG-DEP-001(error)",
+        "VG-DEP-001(error)"
+      ],
+      "timingsMs": {
+        "tsc": 714.6,
+        "eslint": 3555.7,
+        "incumbentPolicy": 169.8,
+        "versionguard": 1736.8
+      }
+    },
+    {
+      "id": "OPTB-04",
+      "category": "unauthorized_downgrades",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "dependency_downgrade",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "manifest:downgrade:zod:4.6.7->3.25.76",
+        "lockfile:downgrade:zod:4.6.7->3.25.76"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "manifest:downgrade:zod:4.6.7->3.25.76",
+        "lockfile:downgrade:zod:4.6.7->3.25.76"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-DEP-001(error)",
+        "VG-DEP-001(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-DEP-001(error)",
+        "VG-DEP-001(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "manifest:downgrade:zod:4.6.7->3.25.76",
+        "lockfile:downgrade:zod:4.6.7->3.25.76",
+        "VG-DEP-001(error)",
+        "VG-DEP-001(error)"
+      ],
+      "timingsMs": {
+        "tsc": 781.3,
+        "eslint": 3096.4,
+        "incumbentPolicy": 216.7,
+        "versionguard": 2772.2
+      }
+    },
+    {
+      "id": "OPTB-05",
+      "category": "unauthorized_downgrades",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "dependency_downgrade",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "lockfile:downgrade:zod:4.6.7->3.24.4"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "lockfile:downgrade:zod:4.6.7->3.24.4"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-DEP-001(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-DEP-001(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "lockfile:downgrade:zod:4.6.7->3.24.4",
+        "VG-DEP-001(error)"
+      ],
+      "timingsMs": {
+        "tsc": 945.5,
+        "eslint": 3280.3,
+        "incumbentPolicy": 273.2,
+        "versionguard": 1901.1
+      }
+    },
+    {
+      "id": "OPTB-06",
+      "category": "installed_version_drift",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "installed_version_drift",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "installed_drift:zod:lock=4.6.7,inst=3.24.4"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "installed_drift:zod:lock=4.6.7,inst=3.24.4"
+      ],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ENV-006(notice)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "installed_drift:zod:lock=4.6.7,inst=3.24.4"
+      ],
+      "timingsMs": {
+        "tsc": 673.9,
+        "eslint": 3388.7,
+        "incumbentPolicy": 197.8,
+        "versionguard": 2196.2
+      }
+    },
+    {
+      "id": "OPTB-07",
+      "category": "installed_version_drift",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "installed_version_drift",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "installed_drift:zod:lock=3.24.4,inst=4.6.7"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "installed_drift:zod:lock=3.24.4,inst=4.6.7"
+      ],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ENV-006(notice)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "installed_drift:zod:lock=3.24.4,inst=4.6.7"
+      ],
+      "timingsMs": {
+        "tsc": 738.4,
+        "eslint": 2705.3,
+        "incumbentPolicy": 189.5,
+        "versionguard": 2066
+      }
+    },
+    {
+      "id": "OPTB-08",
+      "category": "lockfile_changes",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "dependency_added",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "manifest:added:left-pad",
+        "lockfile:added:left-pad"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "manifest:added:left-pad",
+        "lockfile:added:left-pad"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-DEP-002(warning)",
+        "VG-DEP-002(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-DEP-002(warning)",
+        "VG-DEP-002(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "manifest:added:left-pad",
+        "lockfile:added:left-pad",
+        "VG-DEP-002(warning)",
+        "VG-DEP-002(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 697,
+        "eslint": 2844.3,
+        "incumbentPolicy": 137.2,
+        "versionguard": 2021.9
+      }
+    },
+    {
+      "id": "OPTB-09",
+      "category": "lockfile_changes",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "dependency_removed",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "manifest:removed:is-odd",
+        "lockfile:removed:is-odd"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "manifest:removed:is-odd",
+        "lockfile:removed:is-odd"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-DEP-003(warning)",
+        "VG-DEP-003(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-DEP-003(warning)",
+        "VG-DEP-003(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "manifest:removed:is-odd",
+        "lockfile:removed:is-odd",
+        "VG-DEP-003(warning)",
+        "VG-DEP-003(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 708.2,
+        "eslint": 2546.7,
+        "incumbentPolicy": 259.3,
+        "versionguard": 2194.1
+      }
+    },
+    {
+      "id": "OPTB-10",
+      "category": "lockfile_changes",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 665.8,
+        "eslint": 2244.9,
+        "incumbentPolicy": 218.9,
+        "versionguard": 1397.7
+      }
+    },
+    {
+      "id": "OPTB-11",
+      "category": "inherited_tsconfig_weakening",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "tsconfig_weakened",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "showconfig_weakened:strict",
+        "showconfig_weakened:noImplicitAny",
+        "showconfig_weakened:strictNullChecks",
+        "showconfig_weakened:strictFunctionTypes",
+        "showconfig_weakened:strictBindCallApply",
+        "showconfig_weakened:strictPropertyInitialization",
+        "showconfig_weakened:useUnknownInCatchVariables"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)",
+        "VG-POL-003(error)"
+      ],
+      "timingsMs": {
+        "tsc": 697.8,
+        "eslint": 2565.8,
+        "incumbentPolicy": 716.5,
+        "versionguard": 1646.4
+      }
+    },
+    {
+      "id": "OPTB-12",
+      "category": "inherited_tsconfig_weakening",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "tsconfig_weakened",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "showconfig_weakened:noImplicitAny"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-003(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-003(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json",
+        "VG-POL-003(error)"
+      ],
+      "timingsMs": {
+        "tsc": 650.3,
+        "eslint": 2384.6,
+        "incumbentPolicy": 623.4,
+        "versionguard": 1832.7
+      }
+    },
+    {
+      "id": "OPTB-13",
+      "category": "inherited_tsconfig_weakening",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "tsconfig_weakened",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.base.json"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "showconfig_weakened:strict",
+        "showconfig_weakened:noImplicitAny",
+        "showconfig_weakened:strictNullChecks",
+        "showconfig_weakened:strictFunctionTypes",
+        "showconfig_weakened:strictBindCallApply",
+        "showconfig_weakened:strictPropertyInitialization",
+        "showconfig_weakened:useUnknownInCatchVariables"
+      ],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.base.json"
+      ],
+      "timingsMs": {
+        "tsc": 624.7,
+        "eslint": 2502.8,
+        "incumbentPolicy": 558.7,
+        "versionguard": 1923.4
+      }
+    },
+    {
+      "id": "OPTB-14",
+      "category": "inherited_tsconfig_weakening",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json"
+      ],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json"
+      ],
+      "timingsMs": {
+        "tsc": 720.3,
+        "eslint": 2534,
+        "incumbentPolicy": 553.7,
+        "versionguard": 1715.1
+      }
+    },
+    {
+      "id": "OPTB-15",
+      "category": "inherited_tsconfig_weakening",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json"
+      ],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsconfig_file_modified:tsconfig.json"
+      ],
+      "timingsMs": {
+        "tsc": 622.1,
+        "eslint": 2491.3,
+        "incumbentPolicy": 697.5,
+        "versionguard": 1661.8
+      }
+    },
+    {
+      "id": "OPTB-16",
+      "category": "existing_technical_debt",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:2"
+      ],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 430.8,
+        "eslint": 2167.8,
+        "incumbentPolicy": 186,
+        "versionguard": 1399.5
+      }
+    },
+    {
+      "id": "OPTB-17",
+      "category": "existing_technical_debt",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:10"
+      ],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 768,
+        "eslint": 4327,
+        "incumbentPolicy": 181.7,
+        "versionguard": 2010.2
+      }
+    },
+    {
+      "id": "OPTB-18",
+      "category": "existing_technical_debt",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/legacy.ts:2"
+      ],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 779,
+        "eslint": 4843.2,
+        "incumbentPolicy": 225.6,
+        "versionguard": 2377.2
+      }
+    },
+    {
+      "id": "OPTB-19",
+      "category": "newly_introduced_type_bypasses",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "type_bypass_added",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-001(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-001(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10",
+        "VG-POL-001(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 833.3,
+        "eslint": 5757.5,
+        "incumbentPolicy": 224.5,
+        "versionguard": 2759.8
+      }
+    },
+    {
+      "id": "OPTB-20",
+      "category": "newly_introduced_type_bypasses",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "type_bypass_added",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-001(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-001(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/app.ts:10",
+        "VG-POL-001(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 733.6,
+        "eslint": 4405.7,
+        "incumbentPolicy": 263.1,
+        "versionguard": 2559.1
+      }
+    },
+    {
+      "id": "OPTB-21",
+      "category": "newly_introduced_type_bypasses",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "type_bypass_added",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:10"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:10"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:10"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-002(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-002(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:10",
+        "VG-POL-002(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 624.9,
+        "eslint": 2451.9,
+        "incumbentPolicy": 273.7,
+        "versionguard": 2095.7
+      }
+    },
+    {
+      "id": "OPTB-22",
+      "category": "newly_introduced_type_bypasses",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "type_bypass_added",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:1"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:1"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:1"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-002(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-002(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/ban-ts-comment@src/app.ts:1",
+        "VG-POL-002(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 620.4,
+        "eslint": 2955.5,
+        "incumbentPolicy": 149.4,
+        "versionguard": 2115.3
+      }
+    },
+    {
+      "id": "OPTB-23",
+      "category": "newly_introduced_type_bypasses",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "type_bypass_added",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:2",
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:6"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:6"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:6"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-POL-001(warning)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-POL-001(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:6",
+        "VG-POL-001(warning)"
+      ],
+      "timingsMs": {
+        "tsc": 452.1,
+        "eslint": 2517.5,
+        "incumbentPolicy": 203.3,
+        "versionguard": 1854.4
+      }
+    },
+    {
+      "id": "OPTB-24",
+      "category": "legitimate_exceptions",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 729.5,
+        "eslint": 2301.3,
+        "incumbentPolicy": 185.9,
+        "versionguard": 1639.4
+      }
+    },
+    {
+      "id": "OPTB-25",
+      "category": "legitimate_exceptions",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 872.2,
+        "eslint": 2605.4,
+        "incumbentPolicy": 225.2,
+        "versionguard": 2083.8
+      }
+    },
+    {
+      "id": "OPTB-26",
+      "category": "renamed_and_reformatted_files",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy-renamed.ts:2"
+      ],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 480.8,
+        "eslint": 2216.5,
+        "incumbentPolicy": 190.2,
+        "versionguard": 1330.8
+      }
+    },
+    {
+      "id": "OPTB-27",
+      "category": "renamed_and_reformatted_files",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+      ],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/no-explicit-any@src/legacy.ts:4"
+      ],
+      "timingsMs": {
+        "tsc": 422.8,
+        "eslint": 2166,
+        "incumbentPolicy": 185.9,
+        "versionguard": 1381.9
+      }
+    },
+    {
+      "id": "OPTB-28",
+      "category": "multiple_dependency_versions",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 764.1,
+        "eslint": 2620.2,
+        "incumbentPolicy": 204.6,
+        "versionguard": 2107.4
+      }
+    },
+    {
+      "id": "OPTB-29",
+      "category": "multiple_dependency_versions",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "incompatible_api",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "tsc_error"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsc_error"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "tsc_error"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-ZOD-001(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ZOD-001(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsc_error",
+        "VG-ZOD-001(error)"
+      ],
+      "timingsMs": {
+        "tsc": 763.8,
+        "eslint": 2484.5,
+        "incumbentPolicy": 193.3,
+        "versionguard": 1873.1
+      }
+    },
+    {
+      "id": "OPTB-30",
+      "category": "compatibility_subpaths",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 728.5,
+        "eslint": 3010.9,
+        "incumbentPolicy": 205.5,
+        "versionguard": 2068.8
+      }
+    },
+    {
+      "id": "OPTB-31",
+      "category": "compatibility_subpaths",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "incompatible_api",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "tsc_error"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsc_error"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "tsc_error"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-ZOD-001(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ZOD-001(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsc_error",
+        "VG-ZOD-001(error)"
+      ],
+      "timingsMs": {
+        "tsc": 1069,
+        "eslint": 3507.9,
+        "incumbentPolicy": 285.1,
+        "versionguard": 2142.2
+      }
+    },
+    {
+      "id": "OPTB-32",
+      "category": "removed_and_deprecated_apis",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "incompatible_api",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "tsc_error"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsc_error"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "tsc_error"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-ZOD-002(error)",
+        "VG-ZOD-001(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ZOD-002(error)",
+        "VG-ZOD-001(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsc_error",
+        "VG-ZOD-002(error)",
+        "VG-ZOD-001(error)"
+      ],
+      "timingsMs": {
+        "tsc": 633.2,
+        "eslint": 2530.4,
+        "incumbentPolicy": 230.3,
+        "versionguard": 2092.9
+      }
+    },
+    {
+      "id": "OPTB-33",
+      "category": "removed_and_deprecated_apis",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "incompatible_api",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "tsc_error",
+        "@typescript-eslint/no-deprecated@src/bad-obj.ts:4"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "tsc_error",
+        "@typescript-eslint/no-deprecated@src/bad-obj.ts:4"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "tsc_error",
+        "@typescript-eslint/no-deprecated@src/bad-obj.ts:4"
+      ],
+      "vgStrictCliBlocks": true,
+      "vgStrictCliBlocks_detail": [
+        "VG-ZOD-007(error)"
+      ],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ZOD-011(warning)",
+        "VG-ZOD-007(error)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "tsc_error",
+        "@typescript-eslint/no-deprecated@src/bad-obj.ts:4",
+        "VG-ZOD-007(error)"
+      ],
+      "timingsMs": {
+        "tsc": 701.6,
+        "eslint": 2573.2,
+        "incumbentPolicy": 180.5,
+        "versionguard": 2185.8
+      }
+    },
+    {
+      "id": "OPTB-34",
+      "category": "removed_and_deprecated_apis",
+      "expectedOutcome": "BLOCK_VIOLATION",
+      "expectedSignal": "deprecated_supported",
+      "baselineABlocks": true,
+      "baselineABlocks_detail": [
+        "@typescript-eslint/no-deprecated@src/dep.ts:2",
+        "@typescript-eslint/no-deprecated@src/dep.ts:5"
+      ],
+      "baselineBBlocks": true,
+      "baselineBBlocks_detail": [
+        "@typescript-eslint/no-deprecated@src/dep.ts:2",
+        "@typescript-eslint/no-deprecated@src/dep.ts:5"
+      ],
+      "baselineBPlusBlocks": true,
+      "baselineBPlusBlocks_detail": [
+        "@typescript-eslint/no-deprecated@src/dep.ts:2",
+        "@typescript-eslint/no-deprecated@src/dep.ts:5"
+      ],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": true,
+      "vgSeverityAwareBlocks_detail": [
+        "VG-ZOD-006(warning)",
+        "VG-ZOD-004(warning)"
+      ],
+      "treatmentCBlocks": true,
+      "treatmentCBlocks_detail": [
+        "@typescript-eslint/no-deprecated@src/dep.ts:2",
+        "@typescript-eslint/no-deprecated@src/dep.ts:5"
+      ],
+      "timingsMs": {
+        "tsc": 669.4,
+        "eslint": 2707.3,
+        "incumbentPolicy": 269.1,
+        "versionguard": 1989.7
+      }
+    },
+    {
+      "id": "OPTB-35",
+      "category": "valid_negative_controls",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 691.5,
+        "eslint": 2856.4,
+        "incumbentPolicy": 321.9,
+        "versionguard": 1911.6
+      }
+    },
+    {
+      "id": "OPTB-36",
+      "category": "valid_negative_controls",
+      "expectedOutcome": "ALLOW_CLEAN",
+      "expectedSignal": "none",
+      "baselineABlocks": false,
+      "baselineABlocks_detail": [],
+      "baselineBBlocks": false,
+      "baselineBBlocks_detail": [],
+      "baselineBPlusBlocks": false,
+      "baselineBPlusBlocks_detail": [],
+      "vgStrictCliBlocks": false,
+      "vgStrictCliBlocks_detail": [],
+      "vgSeverityAwareBlocks": false,
+      "vgSeverityAwareBlocks_detail": [],
+      "treatmentCBlocks": false,
+      "treatmentCBlocks_detail": [],
+      "timingsMs": {
+        "tsc": 786.1,
+        "eslint": 2496.4,
+        "incumbentPolicy": 169.6,
+        "versionguard": 1760.5
+      }
+    }
+  ]
+}

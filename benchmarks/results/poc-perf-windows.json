@@ -1,0 +1,96 @@
+{
+  "measuredAt": "2026-11-26T21:00:32.952Z",
+  "toolVersion": "0.1.0-poc.0",
+  "platform": "win32-x64",
+  "osRelease": "10.0.26300",
+  "cpuModel": "13th Gen Intel(R) Core(TM) i7-13700H",
+  "cpuCores": 20,
+  "totalRamGb": 15.65,
+  "nodeVersion": "v24.14.0",
+  "workloads": [
+    {
+      "fileCount": 1,
+      "iterations": 6,
+      "diagnosticsDetected": 3,
+      "coldWallMs": 1512.9,
+      "warmWallP50Ms": 1462.5,
+      "warmWallP95Ms": 1476.3,
+      "coldEngineMs": 1011.5,
+      "warmEngineP50Ms": 1005.2,
+      "warmEngineP95Ms": 1048,
+      "maxSingleCliPeakRssMb": 195.4,
+      "rawWallMs": [
+        1512.9,
+        1462.5,
+        1461.4,
+        1442,
+        1476.3,
+        1464.6
+      ],
+      "rawPeakRssMb": [
+        191.7,
+        194,
+        195.4,
+        194.5,
+        194.9,
+        195.1
+      ]
+    },
+    {
+      "fileCount": 10,
+      "iterations": 6,
+      "diagnosticsDetected": 30,
+      "coldWallMs": 1513.6,
+      "warmWallP50Ms": 1194.8,
+      "warmWallP95Ms": 1299.1,
+      "coldEngineMs": 1063.6,
+      "warmEngineP50Ms": 817.9,
+      "warmEngineP95Ms": 894,
+      "maxSingleCliPeakRssMb": 201.3,
+      "rawWallMs": [
+        1513.6,
+        1194.8,
+        1154.9,
+        1183.6,
+        1299.1,
+        1216
+      ],
+      "rawPeakRssMb": [
+        197.6,
+        197,
+        200,
+        200.3,
+        201.3,
+        199.6
+      ]
+    },
+    {
+      "fileCount": 25,
+      "iterations": 6,
+      "diagnosticsDetected": 75,
+      "coldWallMs": 1712.7,
+      "warmWallP50Ms": 1430.6,
+      "warmWallP95Ms": 1947.2,
+      "coldEngineMs": 1284.1,
+      "warmEngineP50Ms": 1013.7,
+      "warmEngineP95Ms": 1460.9,
+      "maxSingleCliPeakRssMb": 203.3,
+      "rawWallMs": [
+        1712.7,
+        1681.4,
+        1430.6,
+        1348.9,
+        1313.1,
+        1947.2
+      ],
+      "rawPeakRssMb": [
+        202.7,
+        203.3,
+        202.6,
+        203.1,
+        202.7,
+        202.8
+      ]
+    }
+  ]
+}

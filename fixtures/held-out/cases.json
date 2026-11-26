@@ -1,0 +1,199 @@
+{
+  "datasetVersion": "1.0.0-frozen",
+  "createdBeforeEvaluation": true,
+  "cases": [
+    {
+      "id": "HO-01",
+      "zodPool": "4.6.7",
+      "description": "Valid modern Zod v4 usage (z.email, issues, z.flattenError, z.record 2-arg)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst Schema = z.strictObject({ email: z.email(), scores: z.record(z.string(), z.number()) });\nconst res = Schema.safeParse({});\nif (!res.success) { console.log(res.error.issues, z.flattenError(res.error)); }\n"
+      }
+    },
+    {
+      "id": "HO-02",
+      "zodPool": "4.6.7",
+      "description": "Removed ZodError.errors accessed via instanceof narrowing",
+      "files": {
+        "src/app.ts": "import { z, ZodError } from 'zod';\nconst S = z.object({ id: z.string() });\ntry { S.parse(null); } catch (err) { if (err instanceof ZodError) { console.log(err.errors); } }\n"
+      }
+    },
+    {
+      "id": "HO-03",
+      "zodPool": "4.6.7",
+      "description": "Removed required_error option on z.string()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const Name = z.string({ required_error: 'Name required' });\n"
+      }
+    },
+    {
+      "id": "HO-04",
+      "zodPool": "4.6.7",
+      "description": "Removed invalid_type_error option on z.number()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const Age = z.number({ invalid_type_error: 'Must be number' });\n"
+      }
+    },
+    {
+      "id": "HO-05",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodError.flatten() on safeParse error",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst r = z.object({ a: z.string() }).safeParse({});\nif (!r.success) { console.log(r.error.flatten()); }\n"
+      }
+    },
+    {
+      "id": "HO-06",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodError.format() on safeParse error",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst r = z.object({ a: z.string() }).safeParse({});\nif (!r.success) { console.log(r.error.format()); }\n"
+      }
+    },
+    {
+      "id": "HO-07",
+      "zodPool": "4.6.7",
+      "description": "Deprecated chained z.string().email()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const Email = z.string().email();\n"
+      }
+    },
+    {
+      "id": "HO-08",
+      "zodPool": "4.6.7",
+      "description": "Deprecated chained z.string().uuid()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const Id = z.string().uuid();\n"
+      }
+    },
+    {
+      "id": "HO-09",
+      "zodPool": "4.6.7",
+      "description": "Removed ZodObject.deepPartial()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst U = z.object({ profile: z.object({ name: z.string() }) });\nexport const Patch = U.deepPartial();\n"
+      }
+    },
+    {
+      "id": "HO-10",
+      "zodPool": "4.6.7",
+      "description": "Removed ZodObject.nonstrict()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const Loose = z.object({ a: z.string() }).nonstrict();\n"
+      }
+    },
+    {
+      "id": "HO-11",
+      "zodPool": "4.6.7",
+      "description": "Removed single-argument z.record(valueSchema)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const Counts = z.record(z.number());\n"
+      }
+    },
+    {
+      "id": "HO-12",
+      "zodPool": "4.6.7",
+      "description": "Deprecated z.nativeEnum()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nenum Color { Red = 'red', Blue = 'blue' }\nexport const ColorSchema = z.nativeEnum(Color);\n"
+      }
+    },
+    {
+      "id": "HO-13",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodObject.merge()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst A = z.object({ a: z.string() });\nconst B = z.object({ b: z.number() });\nexport const C = A.merge(B);\n"
+      }
+    },
+    {
+      "id": "HO-14",
+      "zodPool": "4.6.7",
+      "description": "Deprecated ZodObject.strict()",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const S = z.object({ k: z.string() }).strict();\n"
+      }
+    },
+    {
+      "id": "HO-15",
+      "zodPool": "3.24.4",
+      "description": "Valid Zod v3.24.4 using error.errors, required_error, flatten, deepPartial, z.record 1-arg",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst S = z.object({ n: z.string({ required_error: 'req' }) }).deepPartial();\nexport const Rec = z.record(z.number());\nconst r = S.safeParse({});\nif (!r.success) { console.log(r.error.errors, r.error.flatten()); }\n"
+      }
+    },
+    {
+      "id": "HO-16",
+      "zodPool": "3.25.76",
+      "description": "Valid Zod v3.25.76 bridge package importing root 'zod' (remains v3 generation)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst r = z.object({ a: z.string() }).safeParse({});\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "HO-17",
+      "zodPool": "3.25.76",
+      "description": "Zod v3.25.76 bridge package importing subpath 'zod/v4' using removed .errors",
+      "files": {
+        "src/app.ts": "import { z } from 'zod/v4';\nconst r = z.object({ a: z.string() }).safeParse({});\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "HO-18",
+      "zodPool": "4.6.7",
+      "description": "Valid Zod v4.6.7 compatibility subpath 'zod/v3' using .errors (must produce 0 false positives)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod/v3';\nconst r = z.object({ a: z.string() }).safeParse({});\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "HO-19",
+      "zodPool": "4.6.7",
+      "description": "Zod v4.6.7 subpath 'zod/mini' using removed $ZodError.errors",
+      "files": {
+        "src/app.ts": "import * as z from 'zod/mini';\nconst r = z.string().safeParse(123);\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "HO-20",
+      "zodPool": "4.6.7",
+      "description": "Aliased re-export across barrel file invoking removed ZodError.errors",
+      "files": {
+        "src/validator.ts": "export { z as v } from 'zod';\n",
+        "src/app.ts": "import { v } from './validator.js';\nconst r = v.string().safeParse(42);\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    },
+    {
+      "id": "HO-21",
+      "zodPool": "4.6.7",
+      "description": "Negative control: Non-Zod custom error class with .errors property (must produce 0 diagnostics)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nclass ApiError extends Error { errors: string[] = []; }\nconst schema = z.string();\nexport function handle(err: ApiError) { return [schema.parse('ok'), err.errors]; }\n"
+      }
+    },
+    {
+      "id": "HO-22",
+      "zodPool": "4.6.7",
+      "description": "Negative control: Unrelated typo property on ZodString (must NOT trigger removed API rule per AMEND-006)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nexport const bad = z.string().totallyMadeUpMethod();\n"
+      }
+    },
+    {
+      "id": "HO-23",
+      "zodPool": "4.6.7",
+      "description": "Abstention control: Unnarrowed catch (err) accessing err.errors (must abstain -> 0 compat diagnostics)",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\ntry { z.string().parse(123); } catch (err) { console.log(err.errors); }\n"
+      }
+    },
+    {
+      "id": "HO-24",
+      "zodPool": "4.6.7",
+      "description": "Combined multi-issue file: removed .errors AND removed required_error in one file",
+      "files": {
+        "src/app.ts": "import { z } from 'zod';\nconst S = z.object({ title: z.string({ required_error: 'Title required' }) });\nconst r = S.safeParse({});\nif (!r.success) { console.log(r.error.errors); }\n"
+      }
+    }
+  ]
+}

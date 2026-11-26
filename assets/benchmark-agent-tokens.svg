@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="tk-title tk-desc">
+  <title id="tk-title">Formal Agent Benchmark — Mean Observable Input Tokens by Group</title>
+  <desc id="tk-desc">Stacked bar chart showing mean observable input tokens (cached vs uncached) for Group A (135,758), Group B (137,429), and Group C (159,369, +16% / +21,940 tokens vs Group B).</desc>
+  <rect x="1" y="1" width="958" height="358" rx="12" fill="#0B1220" stroke="#1E293B" stroke-width="2"/>
+  <text x="28" y="38" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Agent Benchmark — Mean Observable Input Tokens (Formal Wave 1, n = 30)</text>
+  <text x="28" y="60" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Summed from Codex CLI --json turn.completed.usage · Additional +21,940 tokens (+16%) in Group C with 0 repair savings</text>
+
+  <!-- Legend -->
+  <rect x="28" y="76" width="12" height="12" rx="2" fill="#0284C7"/>
+  <text x="46" y="86" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Cached Input Tokens</text>
+  <rect x="198" y="76" width="12" height="12" rx="2" fill="#22D3EE"/>
+  <text x="216" y="86" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Uncached Input Tokens</text>
+
+  <line x1="250.0" y1="108" x2="250.0" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="250.0" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">0</text>
+    <line x1="333.3" y1="108" x2="333.3" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="333.3" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">30k</text>
+    <line x1="416.7" y1="108" x2="416.7" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="416.7" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">60k</text>
+    <line x1="500.0" y1="108" x2="500.0" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="500.0" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">90k</text>
+    <line x1="583.3" y1="108" x2="583.3" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="583.3" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">120k</text>
+    <line x1="666.7" y1="108" x2="666.7" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="666.7" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">150k</text>
+    <line x1="750.0" y1="108" x2="750.0" y2="274" stroke="#1E293B" stroke-width="1"/>
+      <text x="750.0" y="294" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">180k</text>
+  <text x="236" y="135" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Group A</text>
+    <text x="236" y="150" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">tsc + starter tests (n=10)</text>
+    <rect x="250" y="124" width="340.1" height="28" rx="4" fill="#0284C7"/>
+    <rect x="590.1" y="124" width="37.0" height="28" rx="4" fill="#22D3EE"/>
+    <text x="637.1" y="138" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="600">135,758<tspan fill="#FBBF24"></tspan></text>
+    <text x="637.1" y="152" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">out: 1,046 tok</text>
+    <text x="236" y="187" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Group B</text>
+    <text x="236" y="202" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">+ ESLint + Context7 (n=10)</text>
+    <rect x="250" y="176" width="345.5" height="28" rx="4" fill="#0284C7"/>
+    <rect x="595.5" y="176" width="36.3" height="28" rx="4" fill="#22D3EE"/>
+    <text x="641.7" y="190" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="600">137,429<tspan fill="#FBBF24"></tspan></text>
+    <text x="641.7" y="204" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">out: 1,193 tok</text>
+    <text x="236" y="239" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600">Group C</text>
+    <text x="236" y="254" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">+ VersionGuard hook/skill (n=10)</text>
+    <rect x="250" y="228" width="413.3" height="28" rx="4" fill="#0284C7"/>
+    <rect x="663.3" y="228" width="29.4" height="28" rx="4" fill="#22D3EE"/>
+    <text x="702.7" y="242" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="600">159,369<tspan fill="#FBBF24"> (+16% vs B)</tspan></text>
+    <text x="702.7" y="256" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">out: 1,220 tok</text>
+
+  <line x1="28" y1="316" x2="932" y2="316" stroke="#1E293B" stroke-width="1"/>
+  <text x="28" y="338" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">Source: benchmarks/results/codex-gate3-analysis.json. Observable token counts only; exact ChatGPT subscription quota &amp; cost unavailable.</text>
+</svg>

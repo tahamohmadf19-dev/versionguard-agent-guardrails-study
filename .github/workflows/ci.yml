@@ -1,0 +1,55 @@
+name: VersionGuard Research Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (Node ${{ matrix.node }} on ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install project dependencies (script-disabled)
+        run: npm ci --ignore-scripts
+
+      - name: Install pinned offline fixture packages (script-disabled)
+        run: node scripts/setup-fixtures.mjs
+
+      - name: Build frozen PoC engine
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run unit, integration, packaging, and security tests
+        run: npm test
+
+      - name: Audit runtime dependencies
+        run: npm audit --omit=dev
+
+      - name: Verify frozen PoC engine and protocol SHA-256 manifest
+        run: node benchmarks/runner/run-benchmark.ts --freeze-only
+
+      - name: Run public privacy and link integrity audit
+        run: node scripts/audit-public-archive.mjs --strict

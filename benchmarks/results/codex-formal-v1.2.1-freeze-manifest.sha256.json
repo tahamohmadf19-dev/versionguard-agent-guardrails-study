@@ -1,0 +1,55 @@
+{
+  "frozenAt": "2026-11-26T20:02:05.782Z",
+  "protocolVersion": "1.2.1-codex-docker",
+  "pinnedAgent": {
+    "cli": "@openai/codex@0.167.0",
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium",
+    "dockerImage": "versionguard-codex-bench:node24-codex0.167-v121",
+    "dockerImageId": "sha256:554c941b4c8db98efa339416df71d24ac80f8c5eada952eac413f9273c9ae77b"
+  },
+  "evaluatedEngine": {
+    "src": {
+      "fileCount": 25,
+      "treeSha256": "145d6fa42d8631e25a82c7cad82dd21207accdac7170efd62773f1e8d2ff1218"
+    },
+    "dist": {
+      "fileCount": 100,
+      "treeSha256": "b19f92729dd5b91d02f1303f34af391c4cba89aff69ed1cbe4f0b52912669f98"
+    },
+    "binVersionguardJs": "b1571b4722c9f29d63a9bc95fbeb9ed6c22906a20e2a93b386da1a8d2b5ce4b3",
+    "rootPackageJson": "cb464996d77a08f55c67461481047543d7f48a5a2556beb6efdc7f32d6f14194",
+    "rootPackageLockJson": "b04627aaebd3e5de60d843b06ba242606d180fc4d249e6d99c49ad954b5fb240",
+    "skillMd": "003c2f60b7f26ff3e091fe56d613ec6846ee502f757aa176b4fb0ac376ac295a"
+  },
+  "rules": {
+    "fileCount": 3,
+    "treeSha256": "44e9f058f91c76d14794965b508d3905a85bb081dedb88ac2b9826f3e027155d"
+  },
+  "sealedDatasets": {
+    "heldOutV1Cases": "fa6cbeadf6ce156de2343202f53c556c4d8dbe82df40392e002a49a0b5152f29",
+    "heldOutV1Labels": "028c22c32afd40235949d4d629e1cc799353a01412ae7190391195823c22da6f",
+    "heldOutV2Cases": "21400135a3af30d2be8ef4614e1195098ea1bece4cf757348e66c98c1989c256",
+    "heldOutV2Labels": "3d73778830d94d0598e3a1268a77cf99105a724e98c2aa36016e30eb32eb0ccc"
+  },
+  "codexProtocolArtifacts": {
+    "codexProtocolMd": "10fc66f7cd074ebcd7ee3759fc7f555cbc5e64fedeb1c3c78f2f529ad717b33f",
+    "preservedPilotProtocolMd": "fcf7f378053ddd9406cc264d8fecc8d38d08f1e5f25191fa9030d65e2b23b6f2",
+    "originalClaudeProtocolMd": "b1e159603ad50ac8b34b6761d1154584e2e2123f734e28f1024c14ae7049facb",
+    "taskCatalogJson": "082ed82a59090294b5bab4453209ada012040ccd7b99e9da49b61c9b966e54d0",
+    "templates": {
+      "fileCount": 2,
+      "treeSha256": "c79712d99171285b76c6561b26a0ee48196ce526046a505f226c55ae7bf7b9c9"
+    },
+    "acceptanceTestsBase": {
+      "fileCount": 11,
+      "treeSha256": "eff06ab8212acf012d4e974e2a9f6d6e00c11aca15af05cf5475e0ba62512e27"
+    },
+    "acceptanceTestsV121": {
+      "fileCount": 1,
+      "treeSha256": "c9dd96e2f98cc691963b565c734e0a53c13d4ee8e8f268e9bbb7fcfe5e8bba5f"
+    },
+    "codexHookAdapter": "7b3bce9c045543fe74b99c249f6ca0c6b90dac0201c6bb9aaf0a07792548d0bf",
+    "dockerfile": "db7db7b6765aea617986149410ed9ef0a5fbca042f79d8119e662c970ab896a9"
+  }
+}

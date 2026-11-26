@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you reference this empirical study, dataset, or benchmark harness, please cite this research artifact as below."
+type: software
+title: "VersionGuard: Do Modern Coding Agents Still Need Version-Aware Guardrails? An Empirical Study of 39 Coding-Agent Runs and 36 Deterministic CI Cases"
+version: "0.1.0-research"
+date-released: "2026-11-27"
+license: MIT
+repository-code: "https://github.com/tahamohmadf19-dev/versionguard-agent-guardrails-study"
+abstract: >-
+  An open-source empirical study and frozen proof-of-concept (versionguard@0.1.0-poc.0)
+  evaluating whether modern frontier AI coding agents benefit from local-first,
+  TypeScript-compiler-backed version-aware guardrails and whether the same engine adds
+  differentiated value as a CI/PR dependency integrity gate. Includes 39 isolated Docker
+  Linux coding-agent runs (9 exploratory pilot + 30 formal Wave 1 runs on Codex CLI 0.167.0
+  with gpt-6.2-sol), 36 frozen deterministic CI/PR evaluation cases, and transparent
+  negative results (Gate 3 NO-GO and Option B NO-GO).
+authors:
+  - name: "VersionGuard Project Contributors"
+keywords:
+  - ai-agents
+  - coding-agents
+  - agent-evaluation
+  - ai-engineering
+  - typescript
+  - empirical-software-engineering
+  - reproducible-research
+  - static-analysis
+  - dependency-analysis

@@ -1,0 +1,32 @@
+{
+  "datasetVersion": "2.0.0-frozen-untouched",
+  "note": "Externalized ground-truth labels for untouched held-out-v2 evaluation set (AMEND-007).",
+  "labels": {
+    "V2-01": { "expectedRuleIds": [], "isValidV3OrSubpathControl": false },
+    "V2-02": { "expectedRuleIds": ["VG-ZOD-001"], "isValidV3OrSubpathControl": false },
+    "V2-03": { "expectedRuleIds": ["VG-ZOD-002"], "isValidV3OrSubpathControl": false },
+    "V2-04": { "expectedRuleIds": ["VG-ZOD-003"], "isValidV3OrSubpathControl": false },
+    "V2-05": { "expectedRuleIds": ["VG-ZOD-002", "VG-ZOD-003"], "isValidV3OrSubpathControl": false },
+    "V2-06": { "expectedRuleIds": ["VG-ZOD-004"], "isValidV3OrSubpathControl": false },
+    "V2-07": { "expectedRuleIds": ["VG-ZOD-005"], "isValidV3OrSubpathControl": false },
+    "V2-08": { "expectedRuleIds": ["VG-ZOD-006"], "isValidV3OrSubpathControl": false },
+    "V2-09": { "expectedRuleIds": ["VG-ZOD-006"], "isValidV3OrSubpathControl": false },
+    "V2-10": { "expectedRuleIds": ["VG-ZOD-007"], "isValidV3OrSubpathControl": false },
+    "V2-11": { "expectedRuleIds": ["VG-ZOD-008"], "isValidV3OrSubpathControl": false },
+    "V2-12": { "expectedRuleIds": ["VG-ZOD-009"], "isValidV3OrSubpathControl": false },
+    "V2-13": { "expectedRuleIds": ["VG-ZOD-010"], "isValidV3OrSubpathControl": false },
+    "V2-14": { "expectedRuleIds": ["VG-ZOD-011"], "isValidV3OrSubpathControl": false },
+    "V2-15": { "expectedRuleIds": ["VG-ZOD-012"], "isValidV3OrSubpathControl": false },
+    "V2-16": { "expectedRuleIds": ["VG-ZOD-012"], "isValidV3OrSubpathControl": false },
+    "V2-17": { "expectedRuleIds": [], "isValidV3OrSubpathControl": true },
+    "V2-18": { "expectedRuleIds": [], "isValidV3OrSubpathControl": true },
+    "V2-19": { "expectedRuleIds": ["VG-ZOD-001", "VG-ZOD-002"], "isValidV3OrSubpathControl": false },
+    "V2-20": { "expectedRuleIds": [], "isValidV3OrSubpathControl": true },
+    "V2-21": { "expectedRuleIds": ["VG-ZOD-001"], "isValidV3OrSubpathControl": false },
+    "V2-22": { "expectedRuleIds": ["VG-ZOD-001"], "isValidV3OrSubpathControl": false },
+    "V2-23": { "expectedRuleIds": [], "isValidV3OrSubpathControl": false },
+    "V2-24": { "expectedRuleIds": [], "isValidV3OrSubpathControl": false },
+    "V2-25": { "expectedRuleIds": [], "isValidV3OrSubpathControl": false, "expectAbstention": true },
+    "V2-26": { "expectedRuleIds": [], "isValidV3OrSubpathControl": false, "expectAbstention": true }
+  }
+}

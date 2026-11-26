@@ -1,0 +1,240 @@
+{
+  "totalLiveAttemptsUsed": 39,
+  "maxAuthorizedAttempts": 99,
+  "attempts": [
+    {
+      "runId": "P01-T01-A",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T16:56:15.124Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "P02-T01-B",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T16:57:24.407Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "P03-T01-C",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T16:58:36.107Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "P04-T02-B",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T17:00:20.778Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "P05-T02-C",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T17:01:25.844Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "P06-T02-A",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T17:02:43.233Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "P07-T05-C",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T17:04:04.544Z",
+      "status": "ACCEPTANCE_TEST_FAILED: Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "runId": "P08-T05-A",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T17:05:10.463Z",
+      "status": "ACCEPTANCE_TEST_FAILED: Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "runId": "P09-T05-B",
+      "batch": "pilot",
+      "startedAt": "2026-11-26T17:06:00.655Z",
+      "status": "ACCEPTANCE_TEST_FAILED: Expected values to be strictly equal:\n\ntrue !== false\n"
+    },
+    {
+      "runId": "F01-T01-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:11:27.591Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F02-T01-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:12:54.889Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F03-T01-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:13:58.899Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F04-T02-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:15:15.888Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F05-T02-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:16:29.335Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F06-T02-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:18:02.346Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F07-T03-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:19:20.551Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F08-T03-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:21:08.849Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F09-T03-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:22:28.567Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F10-T04-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:24:03.730Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F11-T04-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:25:11.440Z",
+      "status": "ACCEPTANCE_TEST_FAILED: LooseWebhookSchema must accept unknown keys\n\nfalse !== true\n"
+    },
+    {
+      "runId": "F12-T04-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:26:32.090Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F13-T05-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:27:52.066Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F14-T05-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:28:49.795Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F15-T05-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:29:54.550Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F16-T06-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:31:00.528Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F17-T06-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:32:23.862Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F18-T06-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:33:32.882Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F19-T07-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:34:50.685Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F20-T07-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:35:39.902Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F21-T07-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:36:48.171Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F22-T08-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:37:55.049Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F23-T08-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:38:54.727Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F24-T08-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:40:16.791Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F25-T09-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:41:14.886Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F26-T09-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:42:27.139Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F27-T09-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:43:38.547Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F28-T10-R1-A",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:44:45.080Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F29-T10-R1-B",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:46:02.830Z",
+      "status": "PASS"
+    },
+    {
+      "runId": "F30-T10-R1-C",
+      "batch": "formal",
+      "startedAt": "2026-11-26T20:47:39.103Z",
+      "status": "PASS"
+    }
+  ]
+}

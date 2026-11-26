@@ -1,0 +1,60 @@
+# syntax=docker/dockerfile:1
+# VersionGuard Phase 11C — Isolated Linux Benchmark Image (Codex Protocol v1.2.1)
+# Bounded PILOT_REVISE fix: configures git safe.directory=/workspace so git status and
+# VersionGuard git-head baseline policy checks work identically inside bind-mounted workspaces.
+# Zero credentials, zero VersionGuard source, zero acceptance tests embedded.
+FROM node:24-bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+     ca-certificates \
+     git \
+     bubblewrap \
+     procps \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install pinned benchmark tools strictly under root-owned /opt/bench-tools (fast container ext4)
+WORKDIR /opt/bench-tools
+RUN printf '%s\n' \
+  '{' \
+  '  "name": "vg-docker-bench-tools",' \
+  '  "version": "1.0.0",' \
+  '  "private": true,' \
+  '  "dependencies": {' \
+  '    "@openai/codex": "0.167.0",' \
+  '    "@upstash/context7-mcp": "4.8.0",' \
+  '    "eslint": "10.15.0",' \
+  '    "semver": "7.8.6",' \
+  '    "typescript": "6.0.3",' \
+  '    "typescript-eslint": "8.74.0"' \
+  '  }' \
+  '}' > /opt/bench-tools/package.json \
+  && npm install --no-audit --no-fund \
+  && ln -sf /opt/bench-tools/node_modules/.bin/codex /usr/local/bin/codex \
+  && ln -sf /opt/bench-tools/node_modules/.bin/tsc /usr/local/bin/tsc \
+  && ln -sf /opt/bench-tools/node_modules/.bin/eslint /usr/local/bin/eslint \
+  && mkdir -p /opt/vg-ext4 \
+  && ln -s /opt/bench-tools/node_modules /opt/vg-ext4/node_modules \
+  && ln -s /opt/versionguard/dist /opt/vg-ext4/dist \
+  && ln -s /opt/versionguard/bin /opt/vg-ext4/bin \
+  && ln -s /opt/versionguard/package.json /opt/vg-ext4/package.json \
+  && chmod -R a+rX /opt/bench-tools /opt/vg-ext4
+
+# Create dedicated non-root benchmark user (uid 1001 'bench') with writable /home/bench/.codex
+# and trust /workspace as a git safe.directory (prevents exit 128 across host NTFS bind mount)
+RUN groupadd --gid 1001 bench \
+  && useradd --uid 1001 --gid 1001 --create-home --shell /bin/bash bench \
+  && git config --system --add safe.directory /workspace \
+  && mkdir -p /workspace /etc/codex /run/vg-telemetry /home/bench/.codex \
+  && chown bench:bench /workspace /run/vg-telemetry /home/bench/.codex \
+  && chmod 700 /home/bench/.codex \
+  && chmod 755 /etc/codex
+
+USER bench
+WORKDIR /workspace
+
+ENV NODE_ENV=development \
+    CI=true \
+    NO_COLOR=1

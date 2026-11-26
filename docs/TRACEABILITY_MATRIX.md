@@ -1,0 +1,23 @@
+# VersionGuard — Requirements Traceability Matrix
+
+| Req ID | Module | Test / Verification | Status | Evidence |
+|---|---|---|---|---|
+| FR-01 | `src/workspace/discovery.ts` | `tests/integration/smoke-12-and-cli.test.ts` | `VERIFIED` | Detects missing `node_modules` (`VG-ENV-001`), lockfile drift, `tsconfig.json`. |
+| FR-02..05 | `src/provenance/resolver.ts`, `src/semantic/ts6-provider.ts` | `smoke-12-and-cli.test.ts`, `held-out-v2` | `VERIFIED` | 5-part provenance across `zod@3.24.4`, `3.25.76`, `4.6.7`, `zod/v3`, `zod/v4`, `zod/mini`; `TS6385`+`TS6387`+`TS2769`. |
+| FR-06 (Zod) | `src/rules/engine.ts`, `zod-pack.ts` | `contracts-and-validators.test.ts`, `held-out-v2` | `VERIFIED` (PoC Zod) | 12 Zod rules verified (`95%` P / `95%` R, `0/3` v3 FP). |
+| FR-06 (React 19) | Deferred MVP P0 | Strictly gated behind Gate 3 `GO` | `BLOCKED` | Halted per Section 9 & `ADR-011` after Gate 3 `NO-GO`. |
+| FR-07..08 | `src/policy/git-baseline.ts`, `policy-engine.ts` | `tests/integration/baseline-policy.test.ts` + Docker `v1.2.1` | `VERIFIED` | 4/4 PASS on host; `baselineMode: "git-head"` verified in `10/10` Docker Linux Group C runs. |
+| FR-09 | `src/cli/main.ts`, `bin/versionguard.js` | `smoke-12-and-cli.test.ts` + Linux Docker `Node 22/24/26` | `VERIFIED` | Exit codes `0/1/2`, `--json`, `--timeout-ms`, `explain`, `inspect`, `baseline`, `init`, `uninstall`. |
+| FR-10 | `src/adapters/claude/adapter.ts`, `skills/versionguard/SKILL.md`, `benchmarks/runner/codex-vg-hook-adapter-v1.2.1.mjs` | `claude-adapter-and-skill.test.ts` + 13 live Docker Codex Group C runs | `VERIFIED` (Claude contract; Codex Linux experimental) | Claude contract PASS (`claude` unauthenticated); Codex Linux `PostToolUse` + `SKILL.md` verified live in `10/10` formal runs (`0` FP). |
+| NFR-01 | Cross-platform Node 22/24/26 + `.github/workflows/ci.yml` | Windows `Node v24.14.0` + Docker Linux `Node v22.23.5 / v24.22.3 / v26.13.1` | `VERIFIED` (local Win + Linux) / `IMPLEMENTED_UNVERIFIED` (remote CI) | `benchmarks/results/linux-runtime-compat.json`: `PASS` on all 3 Linux Node versions (`v22`, `v24`, `v26`); GitHub Actions workflow unexecuted remotely (`AMEND-010`). |
+| NFR-02 | `src/diagnostics/formatter.ts` | `tests/unit/determinism-and-formatter.test.ts` | `VERIFIED` | 5 consecutive runs produced byte-identical diagnostics. |
+| NFR-03 | `vitest.config.ts`, `src/semantic/subprocess-runner.ts` | Spike + `benchmarks/results/poc-perf-windows.json` + Linux runs | `VERIFIED` | Windows CLI Warm P50 `1.19–1.46s`, RSS `195–203 MB`; Linux `862–1362 ms`, RSS `193–243 MB`. Timeout kill test remains `DEFECT-007`. |
+| NFR-04 | `package.json` | `tests/unit/foundation.test.ts`, `npm audit --omit=dev` | `VERIFIED` | Strictly `typescript@6.0.3` + `semver@7.8.6` (`0` runtime vulnerabilities). |
+| NFR-05 | `src/diagnostics/formatter.ts` | `determinism-and-formatter.test.ts` | `VERIFIED` | Truncates agent output strictly `<= 1200` chars. |
+| NFR-06 | `CLAUDE.md`, `docs/*` | Governance review | `VERIFIED` | Updated through Gate 3 `NO-GO` (`ADR-011`). |
+| SEC-01..07 | `src/workspace/sandbox-fs.ts`, `src/policy/`, `src/diagnostics/`, `src/adapters/` | `tests/security/sandbox-and-privacy.security.test.ts` | `VERIFIED` (PoC baseline) | Env/traversal blocked, DoS byte caps enforced, JSDoc prompt injection blocked, zero network calls; additional vectors queued in `DEFECT-005`. |
+| PRIV-01..04 | Core + `PRIVACY.md` | `sandbox-and-privacy.security.test.ts` + Docker preflight | `VERIFIED` | Zero `net.connect` calls; `.env*` blocked; `auth.json` denied via `bwrap` during benchmarks. |
+| DX-01..04 | `src/cli/`, `examples/zod-v4-demo`, `README.md` | Live CLI run on `examples/zod-v4-demo` | `VERIFIED` | Real CLI produced 4 verified Zod v4 diagnostics with evidence URLs in `1.44s`. |
+| EVAL-01 | `fixtures/held-out-v2`, `benchmarks/ground-truth/*` | `scripts/eval-held-out.ts` | `VERIFIED` | SHA-256 sealed untouched `held-out-v2` passed Gate 2 (`95%` P / `95%` R). |
+| EVAL-02..05 | `benchmarks/*` (`v1.2.0` Pilot + `v1.2.1` Formal Wave 1) | `verify-docker-codex-preflight.mjs` (`12/12`), `39/99` live runs, `analyze-codex-results.mjs` | `VERIFIED` (**Gate 3 = `NO-GO`**) | Core hypothesis falsified on `gpt-6.2-sol` (`0/26` baseline API errors, Group C `+15.5%` duration & `+16.0%` tokens vs Group B). |
+| DIST-01..04 | `package.json`, `skills/versionguard/SKILL.md`, `THIRD_PARTY_NOTICES.md` | `tests/packaging/tarball.test.ts`, `verify-linux-runtimes.mjs` | `BLOCKED` (Release Blocked by Gate 3 `NO-GO`) | `0.1.0-poc.0` `.tgz` (`65,699` bytes, `106` files) verified locally; public release blocked until owner pivot & Gate 3 resolution. |

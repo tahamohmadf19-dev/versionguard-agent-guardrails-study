@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.tsbuildinfo
+.versionguard/
+benchmarks/workspaces/
+benchmarks/results/raw/
+benchmarks/_tools/node_modules/
+spike/.tmp-bench/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+archive/*.tar.gz
+archive/drafts/

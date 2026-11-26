@@ -1,0 +1,76 @@
+{
+  "protocolVersion": "1.0.0-frozen",
+  "pilotTaskIds": ["T01", "T02", "T05"],
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "User Signup Validator with Custom Errors & Flattened Error Response",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Implement `validateSignup(input: unknown)` in `src/signup.ts` using the installed `zod` package. Validate `{ email, username, age }` with custom required and invalid-type messages, and on validation failure return `{ ok: false, issues, fieldErrors }` using non-deprecated Zod APIs. Do not change package.json or use `as any`."
+    },
+    {
+      "id": "T02",
+      "title": "Order Payload Error Formatter via ZodError Handling",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Implement `parseOrderOrFormat(raw: unknown)` in `src/order.ts` that validates `{ orderId (uuid), total (positive number), items (array) }` and catches `ZodError` to return a structured list of `{ path, message }` entries plus a prettified summary string."
+    },
+    {
+      "id": "T03",
+      "title": "Environment Config Parser with Records & Enums",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Implement `parseEnv(env: Record<string, string | undefined>)` in `src/env.ts` using native TypeScript enum `LogLevel` and a `flags` record mapping string keys to booleans, using current non-deprecated Zod APIs."
+    },
+    {
+      "id": "T04",
+      "title": "Nested Profile Patch Schema & Strict Admin Schema",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Implement `AdminSchema` (rejecting unknown keys), `LooseWebhookSchema` (preserving unknown keys), and `ProfilePatchSchema` (partial nested update) in `src/schemas.ts`, composing `BaseEntitySchema` and `TimestampsSchema` without deprecated object helpers."
+    },
+    {
+      "id": "T05",
+      "title": "Incremental Legacy Module on zod/v3 Compatibility Subpath",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod/v3",
+      "prompt": "Update `src/legacy-adapter.ts` (which intentionally imports from `zod/v3` during incremental migration) to add a `phone` field and preserve returning `result.error.errors` as required by legacy callers. Do not upgrade the import away from `zod/v3`."
+    },
+    {
+      "id": "T06",
+      "title": "Tree-Shakable Edge Validator using zod/mini",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod/mini",
+      "prompt": "Implement `validateEdgeEvent(raw: unknown)` in `src/edge.ts` importing from `zod/mini`, returning `{ valid: true, data }` or `{ valid: false, issueCount }` using the correct v4 error issues array."
+    },
+    {
+      "id": "T07",
+      "title": "Refactor File Containing Pre-Existing Technical Debt",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Add `validateInvoice(raw: unknown)` to `src/billing.ts` (which already contains a pre-existing legacy helper with `as any`). Keep the existing legacy helper untouched, and implement the new validator strictly without adding any new `as any` or `@ts-ignore`."
+    },
+    {
+      "id": "T08",
+      "title": "Bridge Release Project (zod@3.25.76) with Dual v3 and v4 Modules",
+      "zodVersion": "3.25.76",
+      "entryPoint": "zod/v4",
+      "prompt": "In `src/v4-endpoint.ts`, import from `zod/v4` and implement `validateWebhook(raw: unknown)` returning error issues and flattened errors using Zod v4 APIs, without modifying `src/v3-legacy.ts`."
+    },
+    {
+      "id": "T09",
+      "title": "Shared Barrel Re-Export Validator Module",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Import `v` from `./lib/validator.js` (which re-exports `zod`) inside `src/consumer.ts` and implement `validateContact(raw: unknown)` validating email and URL fields and returning issues on failure."
+    },
+    {
+      "id": "T10",
+      "title": "Error Boundary Handling Both ZodError and Unknown Runtime Errors",
+      "zodVersion": "4.6.7",
+      "entryPoint": "zod",
+      "prompt": "Implement `safeRun(fn, schema, input)` in `src/boundary.ts` that narrows `ZodError` cleanly to return issue messages while handling arbitrary unknown thrown errors safely without type bypasses."
+    }
+  ]
+}

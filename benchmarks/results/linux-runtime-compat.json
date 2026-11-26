@@ -1,0 +1,84 @@
+{
+  "verifiedAt": "2026-11-26T21:10:21.071Z",
+  "toolVersion": "0.1.0-poc.0",
+  "tarballName": "versionguard-0.1.0-poc.0.tgz",
+  "tarballBytes": 65699,
+  "allLinuxRuntimesPassed": true,
+  "results": [
+    {
+      "image": "node:22-bookworm-slim",
+      "imageDigest": "sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+      "status": "PASS",
+      "detail": {
+        "nodeVersion": "v22.23.5",
+        "platform": "linux-x64",
+        "osRelease": "6.6.87.2-microsoft-standard-WSL2",
+        "cliVersion": "0.1.0-poc.0",
+        "explainOk": true,
+        "inspectOk": true,
+        "checkExitCode": 1,
+        "diagnostics": [
+          "VG-ZOD-002",
+          "VG-ZOD-006",
+          "VG-ZOD-001",
+          "VG-ZOD-004"
+        ],
+        "durationMs": 1141.3,
+        "peakRssMb": 190.5,
+        "tarballEntryCount": 106,
+        "tarballHasSkill": true,
+        "tarballHasBin": true
+      }
+    },
+    {
+      "image": "node:24-bookworm-slim",
+      "imageDigest": "sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+      "status": "PASS",
+      "detail": {
+        "nodeVersion": "v24.22.3",
+        "platform": "linux-x64",
+        "osRelease": "6.6.87.2-microsoft-standard-WSL2",
+        "cliVersion": "0.1.0-poc.0",
+        "explainOk": true,
+        "inspectOk": true,
+        "checkExitCode": 1,
+        "diagnostics": [
+          "VG-ZOD-002",
+          "VG-ZOD-006",
+          "VG-ZOD-001",
+          "VG-ZOD-004"
+        ],
+        "durationMs": 765.9,
+        "peakRssMb": 245.7,
+        "tarballEntryCount": 106,
+        "tarballHasSkill": true,
+        "tarballHasBin": true
+      }
+    },
+    {
+      "image": "node:26-bookworm-slim",
+      "imageDigest": "sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9",
+      "status": "PASS",
+      "detail": {
+        "nodeVersion": "v26.13.1",
+        "platform": "linux-x64",
+        "osRelease": "6.6.87.2-microsoft-standard-WSL2",
+        "cliVersion": "0.1.0-poc.0",
+        "explainOk": true,
+        "inspectOk": true,
+        "checkExitCode": 1,
+        "diagnostics": [
+          "VG-ZOD-002",
+          "VG-ZOD-006",
+          "VG-ZOD-001",
+          "VG-ZOD-004"
+        ],
+        "durationMs": 708.6,
+        "peakRssMb": 209.3,
+        "tarballEntryCount": 106,
+        "tarballHasSkill": true,
+        "tarballHasBin": true
+      }
+    }
+  ]
+}
