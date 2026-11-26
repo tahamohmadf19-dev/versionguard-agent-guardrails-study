@@ -135,7 +135,7 @@ function runAudit() {
   const files = collectPublicCandidateFiles();
   const currentUser = os.userInfo().username;
   const userPathRe = new RegExp(
-    `(?:[\\\\/]${escapeRegExp(currentUser)}[\\\\/]|Users[\\\\/]${escapeRegExp(currentUser)}\\b)`,
+    `(?:(?:Users|home)[\\\\/]${escapeRegExp(currentUser)}(?:[\\\\/]|\\b))`,
     'i'
   );
 
