@@ -44,10 +44,10 @@
 
 ---
 
-## 4. Explicit Publication Prerequisites (Not Executed)
+## 4. Publication Governance & Release Scope
 
-Before any optional public GitHub archival push (no npm publication is recommended given `NO-GO`):
-1. Owner reviews `archive/PUBLIC_RELEASE_MANIFEST.json` and `archive/versionguard-research-archive-v0.1.0-poc.0.tar.gz`.
-2. Owner confirms final public repository name (noting `version-guard` exists on npm and "VersionGuard Approvals" exists on Atlassian Marketplace; a descriptive research repo name such as `versionguard-agent-guardrails-study` avoids product naming confusion).
-3. Owner explicitly authorizes `git commit`, remote repository creation, and `git push` (with repository marked **Archived / Read-Only** on GitHub to signal clearly that product development is closed).
-4. Do **NOT** run `npm publish` or submit to `skills.sh` unless a future separate project builds on the reusable components under a new validated hypothesis.
+Consistent with the project closure (`ADR-012`) and owner publication authorization:
+1. Public release is packaged exclusively as the audited GitHub research archive (`tahamohmadf19-dev/versionguard-agent-guardrails-study`, release tag `v0.1.0-research`, manifest `archive/PUBLIC_RELEASE_MANIFEST.json`, archive tarball `versionguard-research-archive-v0.1.0-research.tar.gz`).
+2. Repository naming (`versionguard-agent-guardrails-study`) explicitly distinguishes this archived empirical study from unrelated commercial/npm packages (`version-guard` on npm, "VersionGuard Approvals" on Atlassian Marketplace).
+3. Git commits use a GitHub noreply author identity with zero personal email exposure; raw benchmark transcripts (`benchmarks/results/raw/`), local `node_modules/`, and private draft notes (`archive/drafts/`) remain strictly excluded.
+4. No package is published to `npm` or `skills.sh`, and no further product development is planned.

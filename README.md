@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/tahamohmadf19-dev/versionguard-agent-guardrails-study/actions/workflows/ci.yml"><img src="https://github.com/tahamohmadf19-dev/versionguard-agent-guardrails-study/actions/workflows/ci.yml/badge.svg" alt="CI Verification"/></a>
   <img src="https://img.shields.io/badge/status-archived%20research%20artifact-0E7490?style=flat-square" alt="Status: Archived Research Artifact"/>
   <img src="https://img.shields.io/badge/frozen%20poc-0.1.0--poc.0-334155?style=flat-square" alt="Frozen PoC: 0.1.0-poc.0"/>
   <img src="https://img.shields.io/badge/license-MIT-1E293B?style=flat-square" alt="License: MIT"/>
