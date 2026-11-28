@@ -1,65 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 506" width="980" height="506" role="img" aria-labelledby="pr-title pr-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 570" width="980" height="570" role="img" aria-labelledby="pr-title pr-desc">
   <title id="pr-title">Deterministic CI/PR Evaluation — Precision vs Recall Against Gate Thresholds</title>
-  <desc id="pr-desc">Grouped bar chart comparing Precision and Recall against pre-registered 95% Precision and 90% Recall gates across 36 frozen CI/PR cases.</desc>
-  <rect x="1" y="1" width="978" height="504" rx="12" fill="#0B1220" stroke="#1E293B" stroke-width="2"/>
-  <text x="28" y="38" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Deterministic CI/PR Evaluation — Precision vs. Recall (n = 36)</text>
-  <text x="28" y="60" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">Pre-registered Option B Gate targets: Precision ≥ 95% (cyan dashed line) and Recall ≥ 90% (amber dashed line)</text>
+  <desc id="pr-desc">Grouped bar chart comparing Precision and Recall against 95% Precision and 90% Recall thresholds across 36 CI/PR cases including Treatment C+ (90.9% P, 100.0% R). Frozen VG CLI Recall = 80.0% (Wilson 95% CI [58.4%, 91.9%]); Baseline B+ = 100.0% [83.9%, 100.0%].</desc>
+  <rect x="1" y="1" width="978" height="568" rx="12" fill="#0B1220" stroke="#1E293B" stroke-width="2"/>
+  <text x="28" y="36" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Deterministic CI/PR Evaluation — Precision vs. Recall (n = 36)</text>
+  <text x="28" y="58" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">Thresholds: Precision ≥ 95% (cyan) and Recall ≥ 90% (amber) · VG CLI Recall 80.0% (Wilson 95% CI [58.4%, 91.9%])</text>
 
-  <!-- Legend -->
   <rect x="28" y="76" width="12" height="12" rx="2" fill="#22D3EE"/>
   <text x="46" y="86" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Precision (%)</text>
   <rect x="150" y="76" width="12" height="12" rx="2" fill="#F59E0B"/>
   <text x="168" y="86" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Recall (%)</text>
   <text x="260" y="86" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">*VG Hypothetical JSON = post-processed filter (not default CLI)</text>
 
-  <line x1="240.0" y1="108" x2="240.0" y2="432" stroke="#1E293B" stroke-width="1"/>
-      <text x="240.0" y="452" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">0%</text>
-    <line x1="352.0" y1="108" x2="352.0" y2="432" stroke="#1E293B" stroke-width="1"/>
-      <text x="352.0" y="452" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">20%</text>
-    <line x1="464.0" y1="108" x2="464.0" y2="432" stroke="#1E293B" stroke-width="1"/>
-      <text x="464.0" y="452" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">40%</text>
-    <line x1="576.0" y1="108" x2="576.0" y2="432" stroke="#1E293B" stroke-width="1"/>
-      <text x="576.0" y="452" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">60%</text>
-    <line x1="688.0" y1="108" x2="688.0" y2="432" stroke="#1E293B" stroke-width="1"/>
-      <text x="688.0" y="452" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">80%</text>
-    <line x1="744.0" y1="108" x2="744.0" y2="432" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="744.0" y="452" text-anchor="middle" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">90%</text>
-    <line x1="772.0" y1="108" x2="772.0" y2="432" stroke="#22D3EE" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text x="772.0" y="452" text-anchor="middle" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">95%</text>
-    <line x1="800.0" y1="108" x2="800.0" y2="432" stroke="#1E293B" stroke-width="1"/>
-      <text x="800.0" y="452" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">100%</text>
+  <line x1="240.0" y1="108" x2="240.0" y2="484" stroke="#1E293B" stroke-width="1"/>
+      <text x="240.0" y="504" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">0%</text>
+    <line x1="350.0" y1="108" x2="350.0" y2="484" stroke="#1E293B" stroke-width="1"/>
+      <text x="350.0" y="504" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">20%</text>
+    <line x1="460.0" y1="108" x2="460.0" y2="484" stroke="#1E293B" stroke-width="1"/>
+      <text x="460.0" y="504" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">40%</text>
+    <line x1="570.0" y1="108" x2="570.0" y2="484" stroke="#1E293B" stroke-width="1"/>
+      <text x="570.0" y="504" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">60%</text>
+    <line x1="680.0" y1="108" x2="680.0" y2="484" stroke="#1E293B" stroke-width="1"/>
+      <text x="680.0" y="504" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">80%</text>
+    <line x1="735.0" y1="108" x2="735.0" y2="484" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="735.0" y="504" text-anchor="middle" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">90%</text>
+    <line x1="762.5" y1="108" x2="762.5" y2="484" stroke="#22D3EE" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text x="762.5" y="504" text-anchor="middle" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">95%</text>
+    <line x1="790.0" y1="108" x2="790.0" y2="484" stroke="#1E293B" stroke-width="1"/>
+      <text x="790.0" y="504" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">100%</text>
   <text x="226" y="138" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline B+ (showConfig)</text>
-    <rect x="240" y="120" width="533.3" height="14" rx="3" fill="#22D3EE"/>
-    <text x="781.3" y="131" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 95.2% (FP:1)</text>
-    <rect x="240" y="138" width="560.0" height="14" rx="3" fill="#F59E0B"/>
-    <text x="808.0" y="149" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
-    <text x="226" y="190" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline B (Standard CI)</text>
-    <rect x="240" y="172" width="487.0" height="14" rx="3" fill="#22D3EE"/>
-    <text x="735.0" y="183" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 87.0% (FP:3)</text>
-    <rect x="240" y="190" width="560.0" height="14" rx="3" fill="#F59E0B"/>
-    <text x="808.0" y="201" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
-    <text x="226" y="242" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Treatment C (B + VG CLI)</text>
-    <rect x="240" y="224" width="466.6" height="14" rx="3" fill="#22D3EE"/>
-    <text x="714.6" y="235" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 83.3% (FP:4)</text>
-    <rect x="240" y="242" width="560.0" height="14" rx="3" fill="#F59E0B"/>
-    <text x="808.0" y="253" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
-    <text x="226" y="294" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VG Frozen CLI (--strict)</text>
-    <rect x="240" y="276" width="527.1" height="14" rx="3" fill="#22D3EE"/>
-    <text x="775.1" y="287" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 94.1% (FP:1)</text>
-    <rect x="240" y="294" width="448.0" height="14" rx="3" fill="#F59E0B"/>
-    <text x="696.0" y="305" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 80.0% (FN:4)</text>
-    <text x="226" y="346" text-anchor="end" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VG Hypothetical JSON*</text>
-    <rect x="240" y="328" width="560.0" height="14" rx="3" fill="#22D3EE" fill-opacity="0.5" stroke="#CBD5E1" stroke-dasharray="4 2"/>
-    <text x="808.0" y="339" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 100.0% (FP:0)</text>
-    <rect x="240" y="346" width="532.0" height="14" rx="3" fill="#F59E0B" fill-opacity="0.5" stroke="#CBD5E1" stroke-dasharray="4 2"/>
-    <text x="780.0" y="357" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 95.0% (FN:1)</text>
-    <text x="226" y="398" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline A (Full ESLint)</text>
-    <rect x="240" y="380" width="373.4" height="14" rx="3" fill="#22D3EE"/>
-    <text x="621.4" y="391" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 66.7% (FP:5)</text>
-    <rect x="240" y="398" width="280.0" height="14" rx="3" fill="#F59E0B"/>
-    <text x="528.0" y="409" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 50.0% (FN:10)</text>
+    <rect x="240" y="120" width="523.8" height="14" rx="3" fill="#22D3EE"/>
+    <text x="771.8" y="131" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 95.2% (FP:1)</text>
+    <rect x="240" y="138" width="550.0" height="14" rx="3" fill="#F59E0B"/>
+    <text x="798.0" y="149" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
+    <text x="226" y="190" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Treatment C+ (B+ ∪ VG CLI)</text>
+    <rect x="240" y="172" width="500.0" height="14" rx="3" fill="#22D3EE"/>
+    <text x="748.0" y="183" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 90.9% (FP:2)</text>
+    <rect x="240" y="190" width="550.0" height="14" rx="3" fill="#F59E0B"/>
+    <text x="798.0" y="201" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
+    <text x="226" y="242" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline B (Standard CI)</text>
+    <rect x="240" y="224" width="478.3" height="14" rx="3" fill="#22D3EE"/>
+    <text x="726.3" y="235" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 87.0% (FP:3)</text>
+    <rect x="240" y="242" width="550.0" height="14" rx="3" fill="#F59E0B"/>
+    <text x="798.0" y="253" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
+    <text x="226" y="294" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Treatment C (B ∪ VG CLI)</text>
+    <rect x="240" y="276" width="458.3" height="14" rx="3" fill="#22D3EE"/>
+    <text x="706.3" y="287" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 83.3% (FP:4)</text>
+    <rect x="240" y="294" width="550.0" height="14" rx="3" fill="#F59E0B"/>
+    <text x="798.0" y="305" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 100.0% (FN:0)</text>
+    <text x="226" y="346" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VG Frozen CLI (--strict)</text>
+    <rect x="240" y="328" width="517.7" height="14" rx="3" fill="#22D3EE"/>
+    <text x="765.7" y="339" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 94.1% (FP:1)</text>
+    <rect x="240" y="346" width="440.0" height="14" rx="3" fill="#F59E0B"/>
+    <text x="688.0" y="357" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 80.0% (FN:4)</text>
+    <text x="226" y="398" text-anchor="end" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VG Hypothetical JSON*</text>
+    <rect x="240" y="380" width="550.0" height="14" rx="3" fill="#22D3EE" fill-opacity="0.5" stroke="#CBD5E1" stroke-dasharray="4 2"/>
+    <text x="798.0" y="391" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 100.0% (FP:0)</text>
+    <rect x="240" y="398" width="522.5" height="14" rx="3" fill="#F59E0B" fill-opacity="0.5" stroke="#CBD5E1" stroke-dasharray="4 2"/>
+    <text x="770.5" y="409" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 95.0% (FN:1)</text>
+    <text x="226" y="450" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline A (Full ESLint)</text>
+    <rect x="240" y="432" width="366.7" height="14" rx="3" fill="#22D3EE"/>
+    <text x="614.7" y="443" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">P 66.7% (FP:5)</text>
+    <rect x="240" y="450" width="275.0" height="14" rx="3" fill="#F59E0B"/>
+    <text x="523.0" y="461" fill="#FBBF24" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">R 50.0% (FN:10)</text>
 
-  <line x1="28" y1="470" x2="952" y2="470" stroke="#1E293B" stroke-width="1"/>
-  <text x="28" y="490" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">Source: benchmarks/pivot-option-b/option-b-results.json. Frozen VG CLI misses both thresholds (94.12% P, 80.00% R); Baseline B+ passes both.</text>
+  <line x1="28" y1="524" x2="952" y2="524" stroke="#1E293B" stroke-width="1"/>
+  <text x="28" y="546" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">Note: 216/216 binary verdicts reproduce deterministically; runtime overhead is host-dependent (+49.5% original vs +30.2% clean rerun).</text>
 </svg>

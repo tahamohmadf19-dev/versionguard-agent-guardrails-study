@@ -13,15 +13,12 @@
     </linearGradient>
   </defs>
   <rect x="8" y="8" width="240" height="240" rx="44" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="4"/>
-  <!-- Outer geometric shield / hex boundary -->
   <polygon points="128,36 204,76 204,158 128,218 52,158 52,76" fill="none" stroke="#334155" stroke-width="5" stroke-linejoin="round"/>
   <polygon points="128,48 192,82 192,152 128,204 64,152 64,82" fill="#0B1324" stroke="url(#cyanGrad)" stroke-width="2.5" stroke-opacity="0.7" stroke-linejoin="round"/>
-  <!-- Dependency graph edges forming subtle V -->
   <line x1="88" y1="96" x2="128" y2="164" stroke="url(#cyanGrad)" stroke-width="6" stroke-linecap="round"/>
   <line x1="168" y1="96" x2="128" y2="164" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/>
   <line x1="88" y1="96" x2="128" y2="82" stroke="#475569" stroke-width="3" stroke-dasharray="4 4"/>
   <line x1="168" y1="96" x2="128" y2="82" stroke="#475569" stroke-width="3" stroke-dasharray="4 4"/>
-  <!-- Graph nodes -->
   <circle cx="128" cy="82" r="7" fill="#334155" stroke="#94A3B8" stroke-width="2.5"/>
   <circle cx="88" cy="96" r="10" fill="#0F172A" stroke="#22D3EE" stroke-width="4"/>
   <circle cx="168" cy="96" r="10" fill="#0F172A" stroke="#E2E8F0" stroke-width="4"/>

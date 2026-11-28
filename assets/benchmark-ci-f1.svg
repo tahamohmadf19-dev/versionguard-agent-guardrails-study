@@ -1,49 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 486" width="980" height="486" role="img" aria-labelledby="f1-title f1-desc">
-  <title id="f1-title">Deterministic CI/PR Evaluation (36 Frozen Cases) — F1 Score Comparison</title>
-  <desc id="f1-desc">Horizontal bar chart comparing F1 score on 36 frozen deterministic Git PR cases. Optimized incumbent Baseline B+ leads at 97.56% F1 vs Frozen VersionGuard CLI at 86.49% F1 and Treatment C at 90.91% F1.</desc>
-  <rect x="1" y="1" width="978" height="484" rx="12" fill="#0B1220" stroke="#1E293B" stroke-width="2"/>
-  <text x="28" y="38" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Deterministic CI/PR Evaluation — F1 Score (36 Frozen Cases, 0 LLM Calls)</text>
-  <text x="28" y="60" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">20 Policy/API Violations + 16 Clean Controls · Incumbent Baseline B+ achieves highest F1 (97.56%) with 0 False Negatives</text>
-  <text x="28" y="80" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">*Dashed bar marks hypothetical severity-aware JSON post-processing (non-default CLI behavior).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 534" width="980" height="534" role="img" aria-labelledby="f1-title f1-desc">
+  <title id="f1-title">Deterministic CI/PR Evaluation (36 Cases) — Exact F1 Score Comparison</title>
+  <desc id="f1-desc">Horizontal bar chart comparing exact F1 score on 36 deterministic Git PR cases. Baseline B+ leads at 97.56%, Baseline B at 93.02%, Treatment C+ (B+ ∪ VG) at 95.24%, Treatment C (B ∪ VG) at 90.91%, Frozen VG CLI at 86.49%. McNemar B+ vs VG strict exact two-sided p = 0.219.</desc>
+  <rect x="1" y="1" width="978" height="532" rx="12" fill="#0B1220" stroke="#1E293B" stroke-width="2"/>
+  <text x="28" y="36" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Deterministic CI/PR Evaluation — Exact F1 Score (36 Cases, 0 LLM Calls)</text>
+  <text x="28" y="58" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12">20 Violations + 16 Clean Controls · Frozen VG CLI adds 0 TP above Baseline B/B+ (McNemar B+ vs VG strict: 5 vs 1, exact p = 0.219)</text>
+  <text x="28" y="78" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">*Dashed bar marks hypothetical severity-aware JSON post-processing (not default CLI). F1 computed from unrounded ratios.</text>
 
-  <line x1="315.0" y1="98" x2="315.0" y2="412" stroke="#1E293B" stroke-width="1"/>
-      <text x="315.0" y="432" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">0%</text>
-    <line x1="405.0" y1="98" x2="405.0" y2="412" stroke="#1E293B" stroke-width="1"/>
-      <text x="405.0" y="432" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">20%</text>
-    <line x1="495.0" y1="98" x2="495.0" y2="412" stroke="#1E293B" stroke-width="1"/>
-      <text x="495.0" y="432" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">40%</text>
-    <line x1="585.0" y1="98" x2="585.0" y2="412" stroke="#1E293B" stroke-width="1"/>
-      <text x="585.0" y="432" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">60%</text>
-    <line x1="675.0" y1="98" x2="675.0" y2="412" stroke="#1E293B" stroke-width="1"/>
-      <text x="675.0" y="432" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">80%</text>
-    <line x1="765.0" y1="98" x2="765.0" y2="412" stroke="#1E293B" stroke-width="1"/>
-      <text x="765.0" y="432" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">100%</text>
+  <line x1="315.0" y1="98" x2="315.0" y2="454" stroke="#1E293B" stroke-width="1"/>
+      <text x="315.0" y="474" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">0%</text>
+    <line x1="405.0" y1="98" x2="405.0" y2="454" stroke="#1E293B" stroke-width="1"/>
+      <text x="405.0" y="474" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">20%</text>
+    <line x1="495.0" y1="98" x2="495.0" y2="454" stroke="#1E293B" stroke-width="1"/>
+      <text x="495.0" y="474" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">40%</text>
+    <line x1="585.0" y1="98" x2="585.0" y2="454" stroke="#1E293B" stroke-width="1"/>
+      <text x="585.0" y="474" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">60%</text>
+    <line x1="675.0" y1="98" x2="675.0" y2="454" stroke="#1E293B" stroke-width="1"/>
+      <text x="675.0" y="474" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">80%</text>
+    <line x1="765.0" y1="98" x2="765.0" y2="454" stroke="#1E293B" stroke-width="1"/>
+      <text x="765.0" y="474" text-anchor="middle" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">100%</text>
   <text x="301" y="121" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline B+ (Incumbent + showConfig)</text>
-    <text x="301" y="136" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">tsc + tsc --showConfig + diff-ESLint + dep/lockfile CI</text>
+    <text x="301" y="135" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">tsc + tsc --showConfig + diff-ESLint + dep/lockfile CI</text>
     <rect x="315" y="111" width="439.0" height="24" rx="4" fill="#22C55E"/>
     <text x="764.0" y="127" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">97.56% <tspan fill="#94A3B8" font-weight="400">(P:95.24% R:100%)</tspan></text>
-    <text x="301" y="171" text-anchor="end" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VG Frozen (Hypothetical JSON Filter)*</text>
-    <text x="301" y="186" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Post-processed severity filter (not default CLI)</text>
-    <rect x="315" y="161" width="438.5" height="24" rx="4" fill="#64748B" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3" fill-opacity="0.45"/>
-    <text x="763.5" y="177" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">97.44% <tspan fill="#94A3B8" font-weight="400">(P:100% R:95%)</tspan></text>
-    <text x="301" y="221" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline B (Standard Incumbent CI)</text>
-    <text x="301" y="236" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">tsc + diff-ESLint + dep/lockfile + tsconfig file gate</text>
-    <rect x="315" y="211" width="418.6" height="24" rx="4" fill="#38BDF8"/>
-    <text x="743.6" y="227" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">93.03% <tspan fill="#94A3B8" font-weight="400">(P:86.96% R:100%)</tspan></text>
-    <text x="301" y="271" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Treatment C (Baseline B + VG CLI)</text>
-    <text x="301" y="286" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Baseline B + frozen versionguard --strict-policy</text>
-    <rect x="315" y="261" width="409.1" height="24" rx="4" fill="#F59E0B"/>
-    <text x="734.1" y="277" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">90.91% <tspan fill="#94A3B8" font-weight="400">(P:83.33% R:100%)</tspan></text>
-    <text x="301" y="321" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VersionGuard Frozen CLI (--strict-policy)</text>
-    <text x="301" y="336" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Unmodified versionguard@0.1.0-poc.0 standalone</text>
-    <rect x="315" y="311" width="389.2" height="24" rx="4" fill="#EF4444"/>
-    <text x="714.2" y="327" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">86.49% <tspan fill="#94A3B8" font-weight="400">(P:94.12% R:80%)</tspan></text>
-    <text x="301" y="371" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline A (tsc + Full-Repo ESLint)</text>
-    <text x="301" y="386" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Unscoped ESLint without Git diff or dep policies</text>
-    <rect x="315" y="361" width="257.1" height="24" rx="4" fill="#475569"/>
-    <text x="582.1" y="377" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">57.14% <tspan fill="#94A3B8" font-weight="400">(P:66.67% R:50%)</tspan></text>
+    <text x="301" y="169" text-anchor="end" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VG Frozen (Hypothetical JSON Filter)*</text>
+    <text x="301" y="183" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Post-processed severity filter (not default CLI)</text>
+    <rect x="315" y="159" width="438.5" height="24" rx="4" fill="#64748B" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 3" fill-opacity="0.45"/>
+    <text x="763.5" y="175" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">97.44% <tspan fill="#94A3B8" font-weight="400">(P:100% R:95%)</tspan></text>
+    <text x="301" y="217" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Treatment C+ (Baseline B+ ∪ VG CLI)</text>
+    <text x="301" y="231" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Added for fair comparison: 0 added TP, +1 FP (OPTB-01)</text>
+    <rect x="315" y="207" width="428.6" height="24" rx="4" fill="#14B8A6"/>
+    <text x="753.6" y="223" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">95.24% <tspan fill="#94A3B8" font-weight="400">(P:90.91% R:100%)</tspan></text>
+    <text x="301" y="265" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline B (Standard Incumbent CI)</text>
+    <text x="301" y="279" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">tsc + diff-ESLint + dep/lockfile + tsconfig file gate</text>
+    <rect x="315" y="255" width="418.6" height="24" rx="4" fill="#38BDF8"/>
+    <text x="743.6" y="271" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">93.02% <tspan fill="#94A3B8" font-weight="400">(P:86.96% R:100%)</tspan></text>
+    <text x="301" y="313" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Treatment C (Baseline B ∪ VG CLI)</text>
+    <text x="301" y="327" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Published union of Baseline B + frozen VG --strict-policy</text>
+    <rect x="315" y="303" width="409.1" height="24" rx="4" fill="#F59E0B"/>
+    <text x="734.1" y="319" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">90.91% <tspan fill="#94A3B8" font-weight="400">(P:83.33% R:100%)</tspan></text>
+    <text x="301" y="361" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">VersionGuard Frozen CLI (--strict-policy)</text>
+    <text x="301" y="375" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Unmodified versionguard@0.1.0-poc.0 standalone</text>
+    <rect x="315" y="351" width="389.2" height="24" rx="4" fill="#EF4444"/>
+    <text x="714.2" y="367" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">86.49% <tspan fill="#94A3B8" font-weight="400">(P:94.12% R:80%)</tspan></text>
+    <text x="301" y="409" text-anchor="end" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">Baseline A (tsc + Full-Repo ESLint)</text>
+    <text x="301" y="423" text-anchor="end" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5">Unscoped ESLint without Git diff or dep policies</text>
+    <rect x="315" y="399" width="257.1" height="24" rx="4" fill="#475569"/>
+    <text x="582.1" y="415" fill="#E2E8F0" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600">57.14% <tspan fill="#94A3B8" font-weight="400">(P:66.67% R:50%)</tspan></text>
 
-  <line x1="28" y1="450" x2="952" y2="450" stroke="#1E293B" stroke-width="1"/>
-  <text x="28" y="470" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11">Source: benchmarks/pivot-option-b/option-b-results.json (manifest SHA-256: 77e510e6...). Scale: 0% to 100%.</text>
+  <line x1="28" y1="494" x2="952" y2="494" stroke="#1E293B" stroke-width="1"/>
+  <text x="28" y="516" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5">Source: benchmarks/pivot-option-b/option-b-results.json (labels frozen SHA-256 77e510e6; generator code in run-option-b-eval.mjs).</text>
 </svg>

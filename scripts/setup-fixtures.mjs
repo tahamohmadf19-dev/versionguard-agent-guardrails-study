@@ -25,9 +25,13 @@ if (withBenchTools) {
 const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
 
 function runNpmInstall(dir) {
-  const hasLock = fs.existsSync(path.join(dir, 'package-lock.json'));
-  const cmd = hasLock ? 'ci' : 'install';
-  const args = [cmd, '--ignore-scripts', '--no-audit', '--no-fund'];
+  const lockPath = path.join(dir, 'package-lock.json');
+  if (!fs.existsSync(lockPath)) {
+    throw new Error(
+      `Missing pinned lockfile at ${lockPath}. Refusing unpinned 'npm install' to keep working tree clean and reproducible.`
+    );
+  }
+  const args = ['ci', '--ignore-scripts', '--no-audit', '--no-fund'];
   if (fs.existsSync(npmCli)) {
     execFileSync(process.execPath, [npmCli, ...args], { cwd: dir, stdio: 'inherit', shell: false });
   } else {

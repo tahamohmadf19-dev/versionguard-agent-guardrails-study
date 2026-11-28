@@ -27,7 +27,9 @@ import { runAnalysis } from '../../dist/orchestrator/analyze.js';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MANIFEST_PATH = path.join(import.meta.dirname, 'cases-manifest.json');
 const FREEZE_PATH = path.join(import.meta.dirname, 'cases-manifest.sha256.json');
-const RESULTS_PATH = path.join(import.meta.dirname, 'option-b-results.json');
+const HISTORICAL_RESULTS_PATH = path.resolve(import.meta.dirname, 'option-b-results.json');
+const DEFAULT_OUTPUT_PATH = path.join(import.meta.dirname, 'generated', 'option-b-reproduced.json');
+const SELF_SCRIPT_PATH = path.resolve(import.meta.dirname, 'run-option-b-eval.mjs');
 const DEPS_ROOT = path.join(ROOT, 'fixtures', '_deps');
 const BENCH_TOOLS = path.join(ROOT, 'benchmarks', '_tools', 'node_modules');
 const TSC_BIN = path.join(BENCH_TOOLS, 'typescript', 'bin', 'tsc');
@@ -762,6 +764,33 @@ function runIncumbentCiPolicyChecks(ws, ctx) {
   };
 }
 
+function wilsonCi95(k, n) {
+  if (n === 0) return [null, null];
+  const z = 1.959963984540054;
+  const p = k / n;
+  const denom = 1 + (z * z) / n;
+  const center = (p + (z * z) / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p) + (z * z) / (4 * n)) / n)) / denom;
+  return [
+    Number((Math.max(0, center - half) * 100).toFixed(2)),
+    Number((Math.min(1, center + half) * 100).toFixed(2))
+  ];
+}
+
+function exactMcNemarTwoSidedP(b, c) {
+  const n = b + c;
+  if (n === 0) return 1;
+  const k = Math.min(b, c);
+  const comb = (nn, rr) => {
+    let res = 1;
+    for (let i = 1; i <= rr; i++) res = (res * (nn - rr + i)) / i;
+    return res;
+  };
+  let tail = 0;
+  for (let i = 0; i <= k; i++) tail += comb(n, i) * Math.pow(0.5, n);
+  return Number(Math.min(1, 2 * tail).toFixed(5));
+}
+
 function scoreSystem(perCase, verdictField) {
   let tp = 0;
   let fp = 0;
@@ -785,18 +814,46 @@ function scoreSystem(perCase, verdictField) {
     }
   }
 
-  const precision = tp + fp > 0 ? Number(((tp / (tp + fp)) * 100).toFixed(2)) : 100;
-  const recall = tp + fn > 0 ? Number(((tp / (tp + fn)) * 100).toFixed(2)) : 100;
-  const f1 = precision + recall > 0 ? Number(((2 * precision * recall) / (precision + recall)).toFixed(2)) : 0;
-  return { tp, fp, fn, tn, precisionPct: precision, recallPct: recall, f1Pct: f1, fpCases, fnCases };
+  // Compute precision, recall, and F1 from unrounded ratios (fixes VG-AUD-025 93.03% -> 93.02%)
+  const pRaw = tp + fp > 0 ? tp / (tp + fp) : 1;
+  const rRaw = tp + fn > 0 ? tp / (tp + fn) : 1;
+  const f1Raw = pRaw + rRaw > 0 ? (2 * pRaw * rRaw) / (pRaw + rRaw) : 0;
+  return {
+    tp,
+    fp,
+    fn,
+    tn,
+    precisionPct: Number((pRaw * 100).toFixed(2)),
+    recallPct: Number((rRaw * 100).toFixed(2)),
+    f1Pct: Number((f1Raw * 100).toFixed(2)),
+    precisionWilson95Pct: wilsonCi95(tp, tp + fp),
+    recallWilson95Pct: wilsonCi95(tp, tp + fn),
+    fpCases,
+    fnCases
+  };
+}
+
+function parseOutPath(argv) {
+  let out = DEFAULT_OUTPUT_PATH;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--out' && argv[i + 1]) out = path.resolve(argv[++i]);
+  }
+  if (path.resolve(out) === HISTORICAL_RESULTS_PATH) {
+    throw new Error(
+      `REFUSED_OVERWRITE: Cannot overwrite historical '${HISTORICAL_RESULTS_PATH}'. Use a separate --out path.`
+    );
+  }
+  return out;
 }
 
 async function main() {
+  const outputPath = parseOutPath(process.argv.slice(2));
   const freeze = freezeOrVerifyManifest();
   if (freeze.status === 'MISMATCH') {
     console.error('BLOCKED: Option B manifest hash mismatch!', freeze);
     process.exit(1);
   }
+  const scriptSha256 = sha256File(SELF_SCRIPT_PATH);
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const perCase = [];
 
@@ -863,9 +920,12 @@ async function main() {
       ];
       const vgSeverityAwareBlocks = vgSeverityAwareDetail.length > 0;
 
-      // 4. Treatment C = Baseline B + VersionGuard (exact frozen CLI `--strict-policy`)
+      // 4. Treatment C = Baseline B ∪ VersionGuard (exact frozen CLI `--strict-policy`)
+      //    and Treatment C+ = Baseline B+ ∪ VersionGuard (for unambiguous comparison; VG-AUD-014)
       const treatmentCDetail = [...baselineBDetail, ...vgStrictCliDetail];
       const treatmentCBlocks = baselineBBlocks || vgStrictCliBlocks;
+      const treatmentCPlusDetail = [...baselineBPlusDetail, ...vgStrictCliDetail];
+      const treatmentCPlusBlocks = baselineBPlusBlocks || vgStrictCliBlocks;
 
       perCase.push({
         id: c.id,
@@ -884,6 +944,8 @@ async function main() {
         vgSeverityAwareBlocks_detail: vgSeverityAwareDetail,
         treatmentCBlocks,
         treatmentCBlocks_detail: treatmentCDetail,
+        treatmentCPlusBlocks,
+        treatmentCPlusBlocks_detail: treatmentCPlusDetail,
         timingsMs: {
           tsc: tscRes.durationMs,
           eslint: eslintRes.durationMs,
@@ -920,10 +982,22 @@ async function main() {
       (r.expectedOutcome === 'ALLOW_CLEAN' && !r.baselineBPlusBlocks && r.vgSeverityAwareBlocks)
   );
 
+  // McNemar exact two-sided test: Baseline B+ vs Frozen VG CLI strict
+  const isCorrect = (r, field) => (r.expectedOutcome === 'BLOCK_VIOLATION') === Boolean(r[field]);
+  const bPlusOnlyCorrect = perCase.filter(
+    (r) => isCorrect(r, 'baselineBPlusBlocks') && !isCorrect(r, 'vgStrictCliBlocks')
+  ).length;
+  const vgOnlyCorrect = perCase.filter(
+    (r) => !isCorrect(r, 'baselineBPlusBlocks') && isCorrect(r, 'vgStrictCliBlocks')
+  ).length;
+
   const summary = {
     evaluatedAt: new Date().toISOString(),
     liveInferenceCallsConsumed: 0,
     manifestFreeze: freeze,
+    caseGeneratorScriptSha256: scriptSha256,
+    freezeScopeCaveat:
+      'cases-manifest.sha256.json freezes case labels/metadata only; case generator source is tracked via caseGeneratorScriptSha256.',
     totalCases: perCase.length,
     expectedViolations: perCase.filter((r) => r.expectedOutcome === 'BLOCK_VIOLATION').length,
     expectedCleanControls: perCase.filter((r) => r.expectedOutcome === 'ALLOW_CLEAN').length,
@@ -933,7 +1007,15 @@ async function main() {
       baselineBPlus_incumbentCiWithShowConfig: scoreSystem(perCase, 'baselineBPlusBlocks'),
       versionGuardFrozenCliStrictPolicy: scoreSystem(perCase, 'vgStrictCliBlocks'),
       versionGuardFrozenSeverityAware: scoreSystem(perCase, 'vgSeverityAwareBlocks'),
-      treatmentC_baselineBPlusVersionGuard: scoreSystem(perCase, 'treatmentCBlocks')
+      treatmentC_baselineB_union_VG: scoreSystem(perCase, 'treatmentCBlocks'),
+      treatmentCPlus_baselineBPlus_union_VG: scoreSystem(perCase, 'treatmentCPlusBlocks')
+    },
+    statisticalTests: {
+      mcnemar_BPlus_vs_VGstrict: {
+        bPlusOnlyCorrect,
+        vgOnlyCorrect,
+        exactTwoSidedP: exactMcNemarTwoSidedP(bPlusOnlyCorrect, vgOnlyCorrect)
+      }
     },
     avgRuntimeMs: {
       tsc: avgMs('tsc'),
@@ -951,13 +1033,17 @@ async function main() {
     perCase
   };
 
-  fs.writeFileSync(RESULTS_PATH, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
   console.log(
     JSON.stringify(
       {
+        outputPath: path.relative(ROOT, outputPath).replace(/\\/g, '/'),
         manifestFreeze: summary.manifestFreeze,
+        caseGeneratorScriptSha256: summary.caseGeneratorScriptSha256,
         totalCases: summary.totalCases,
         scores: summary.scores,
+        statisticalTests: summary.statisticalTests,
         avgRuntimeMs: summary.avgRuntimeMs,
         differentialCases: summary.differentialCases
       },

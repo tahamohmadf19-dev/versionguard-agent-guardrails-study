@@ -5,15 +5,16 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-AGENT_JSON = ROOT / "benchmarks" / "results" / "codex-gate3-analysis.json"
+AGENT_JSON = ROOT / "benchmarks" / "results" / "generated" / "codex-gate3-recomputed.json"
 CI_JSON = ROOT / "benchmarks" / "pivot-option-b" / "option-b-results.json"
 OUT_PNG = ROOT / "assets" / "social-preview.png"
 
 agent_data = json.loads(AGENT_JSON.read_text(encoding="utf-8"))
 ci_data = json.loads(CI_JSON.read_text(encoding="utf-8"))
 
-dur_pct = agent_data["gate3Evaluation"]["overheadVsGroupB"]["durationDeltaPct"]
-tok_pct = agent_data["gate3Evaluation"]["overheadVsGroupB"]["inputTokensDeltaPct"]
+cmp_data = agent_data["formalWave1"]["comparisonCvsB"]
+dur_pct = cmp_data["durationDeltaPct"]
+uncached_pct = cmp_data["uncachedInputTokensDeltaPct"]
 bplus_f1 = ci_data["scores"]["baselineBPlus_incumbentCiWithShowConfig"]["f1Pct"]
 vgcli_f1 = ci_data["scores"]["versionGuardFrozenCliStrictPolicy"]["f1Pct"]
 
@@ -103,22 +104,22 @@ card_y1, card_y2 = 368, 544
 # Card 1: Live Agent Study
 draw.rounded_rectangle([64, card_y1, 620, card_y2], radius=16, fill="#0F172A", outline="#1E293B", width=2)
 draw.line([(64, card_y1 + 2), (240, card_y1 + 2)], fill="#22D3EE", width=4)
-draw.text((90, card_y1 + 22), "CONTROLLED AGENT BENCHMARK (GATE 3: NO-GO)", fill="#67E8F9", font=f_card_lbl)
+draw.text((90, card_y1 + 22), "CONTROLLED AGENT BENCHMARK (INCONCLUSIVE / NO-GO)", fill="#67E8F9", font=f_card_lbl)
 draw.text((90, card_y1 + 54), "39 Runs · 0 Baseline Errors", fill="#F8FAFC", font=f_card_val)
-draw.text((90, card_y1 + 102), f"9 Pilot + 30 Formal (gpt-6.2-sol) · 80% auto .d.ts reads", fill="#CBD5E1", font=f_card_sub)
-draw.text((90, card_y1 + 130), f"Group C overhead: +{dur_pct}% runtime, +{tok_pct}% input tokens vs B", fill="#FBBF24", font=f_card_sub)
+draw.text((90, card_y1 + 102), "9 Pilot + 30 Formal (gpt-6.2-sol) · 70% explicit .d.ts reads", fill="#CBD5E1", font=f_card_sub)
+draw.text((90, card_y1 + 130), f"Group C vs B: +{dur_pct:.2f}% duration · {uncached_pct:.1f}% uncached tokens", fill="#FBBF24", font=f_card_sub)
 
 # Card 2: Deterministic CI Pivot Study
 draw.rounded_rectangle([656, card_y1, 1216, card_y2], radius=16, fill="#0F172A", outline="#1E293B", width=2)
 draw.line([(656, card_y1 + 2), (832, card_y1 + 2)], fill="#F59E0B", width=4)
 draw.text((682, card_y1 + 22), "DETERMINISTIC CI/PR PIVOT (OPTION B: NO-GO)", fill="#FBBF24", font=f_card_lbl)
 draw.text((682, card_y1 + 54), f"Incumbent {bplus_f1:.2f}% vs VG {vgcli_f1:.2f}% F1", fill="#F8FAFC", font=f_card_val)
-draw.text((682, card_y1 + 102), "36 frozen Git PR cases (0 LLM calls) across 13 categories", fill="#CBD5E1", font=f_card_sub)
+draw.text((682, card_y1 + 102), "36 frozen Git PR cases (0 LLM calls) · McNemar p=0.219", fill="#CBD5E1", font=f_card_sub)
 draw.text((682, card_y1 + 130), "tsc --showConfig + diff-ESLint + dep policy = 100% Recall", fill="#86EFAC", font=f_card_sub)
 
 # Footer bar
 draw.line([(64, 574), (1216, 574)], fill="#1E293B", width=1)
-draw.text((64, 590), "github.com/tahamohmadf19-dev/versionguard-agent-guardrails-study   ·   v0.1.0-research   ·   Reproducible Negative Results", fill="#94A3B8", font=f_foot)
+draw.text((64, 590), "github.com/tahamohmadf19-dev/versionguard-agent-guardrails-study   ·   v0.1.1-research   ·   Post-Audit Research Edition", fill="#94A3B8", font=f_foot)
 
 OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
 # Save clean PNG without any EXIF/text metadata chunks

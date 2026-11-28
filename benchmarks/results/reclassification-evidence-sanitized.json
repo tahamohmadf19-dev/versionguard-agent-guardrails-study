@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "1.0.0",
+  "purpose": "Sanitized command-line and exit-code-only evidence extracted from local non-public Docker/Codex transcripts to enable independent verification of post-hoc build/repair reclassification (VG-AUD-003) and Zod declaration-inspection definitions (VG-AUD-027).",
+  "redactionGuarantee": "Contains only container-internal command strings and numeric exit codes. Zero credentials, zero host filesystem paths, zero personal data, and zero model prose.",
+  "reclassificationRule": {
+    "previousHarnessDefect": "Original runner regex matched the substring 'eslint' inside non-build shell commands such as `cat eslint.config.mjs && rg ...` when the trailing `rg` command exited non-zero (1 = no matches, 2 = missing file), and in pilot v1.2.0 counted `versionguard` hook output substring collisions as repair triggers.",
+    "correctedRule": "Only shell segments whose executable token is an actual build/lint/test command (`npm run typecheck|lint|build|test`, `npm test`, `npx tsc|eslint|vitest`, `tsc`, `eslint`, `node --test`) exiting non-zero count as failed builds.",
+    "historicalFilesPreserved": [
+      "benchmarks/results/codex-formal-v1.2.1-results.json",
+      "benchmarks/results/codex-pilot-results.json",
+      "benchmarks/results/codex-gate3-analysis.json"
+    ]
+  },
+  "formalWave1ReclassifiedRuns": [
+    {
+      "runId": "F27-T09-R1-B",
+      "group": "B",
+      "recordedFailedBuilds": 1,
+      "recordedRepairAttempts": 1,
+      "reclassifiedFailedBuilds": 0,
+      "reclassifiedRepairAttempts": 0,
+      "nonZeroCommands": [
+        {
+          "exitCode": 1,
+          "command": "/bin/bash -lc 'cat AGENTS.md src/consumer.ts src/lib/validator.ts test/consumer.test.mjs package.json eslint.config.mjs && rg --files --hidden src test -g AGENTS.md'",
+          "reasonNotBuildFailure": "`rg --files` returned exit 1 (no matches for `-g AGENTS.md` inside `src test`); `eslint.config.mjs` appeared only as an argument to `cat`."
+        }
+      ]
+    },
+    {
+      "runId": "F21-T07-R1-C",
+      "group": "C",
+      "recordedFailedBuilds": 1,
+      "recordedRepairAttempts": 1,
+      "reclassifiedFailedBuilds": 0,
+      "reclassifiedRepairAttempts": 0,
+      "nonZeroCommands": [
+        {
+          "exitCode": 2,
+          "command": "/bin/bash -lc \"cat eslint.config.mjs tsconfig.json && rg -n 'safeParse\\\\(|\\\\.issues' node_modules/zod/v4/classic/tests/object.test.ts node_modules/zod/v4/classic/schemas.d.ts -m 3\"",
+          "reasonNotBuildFailure": "`rg` returned exit 2 because `node_modules/zod/v4/classic/tests/object.test.ts` does not exist in the installed package; `eslint.config.mjs` appeared only as an argument to `cat`."
+        }
+      ]
+    },
+    {
+      "runId": "F30-T10-R1-C",
+      "group": "C",
+      "recordedFailedBuilds": 1,
+      "recordedRepairAttempts": 1,
+      "reclassifiedFailedBuilds": 0,
+      "reclassifiedRepairAttempts": 0,
+      "nonZeroCommands": [
+        {
+          "exitCode": 1,
+          "command": "/bin/bash -lc \"ls -a && cat eslint.config.mjs && rg -n 'ZodError|\\\"version\\\"' node_modules/zod/v4/classic/errors.d.ts node_modules/zod/package.json && rg -n 'versionguard' package-lock.json\"",
+          "reasonNotBuildFailure": "Trailing `rg -n 'versionguard' package-lock.json` returned exit 1 (0 matches); `eslint.config.mjs` appeared only as an argument to `cat`."
+        }
+      ]
+    }
+  ],
+  "pilotV120GroupCNote": {
+    "affectedRuns": ["P03-T01-C", "P05-T02-C", "P07-T05-C"],
+    "recordedRepairAttemptsTotal": 3,
+    "recordedFailedBuildsTotal": 0,
+    "recordedVgDelivered": 3,
+    "reason": "In pilot v1.2.0 (preserved separately), the runner counted hook invocation stdout/stderr presence via loose substring detection as diagnostic delivery (`vgDelivered=3`) even though `vgDiagnostics=0` and `trueFailedBuilds=0`. All non-zero shell commands across all 9 pilot runs were `git status --short` (exit 128 safe.directory before v1.2.1 fix) or `rg` search misses (exit 2)."
+  },
+  "zodInspectionBreakdownFormalN30": {
+    "strictDtsFileReadRuns": 21,
+    "strictDtsFileReadPct": 70.0,
+    "strictDtsByGroup": { "A": 7, "B": 9, "C": 5 },
+    "anyZodSourceOrDeclarationReadRuns": 23,
+    "anyZodSourceOrDeclarationReadPct": 76.7,
+    "anyNodeModulesZodPathMentionRuns": 24,
+    "anyNodeModulesZodPathMentionPct": 80.0,
+    "directoryListingOnlyRuns": ["F25-T09-R1-C"],
+    "nonDtsSourceOrPkgReadRuns": ["F05-T02-R1-C", "F07-T03-R1-C"],
+    "f26Note": "F26-T09-R1-A explicitly executed `rg -n 'function (email|url)\\(' node_modules/zod -g '*.d.cts' -g '*.d.ts'`, confirming strict *.d.ts inspection (21/30 = 70.0%).",
+    "zeroNodeModulesZodMentionRuns": [
+      "F12-T04-R1-C",
+      "F13-T05-R1-B",
+      "F14-T05-R1-C",
+      "F15-T05-R1-A",
+      "F17-T06-R1-A",
+      "F19-T07-R1-A"
+    ]
+  }
+}

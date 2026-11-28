@@ -10,8 +10,8 @@ import path from 'node:path';
  * Modes:
  *   node scripts/audit-public-archive.mjs            -> print audit report
  *   node scripts/audit-public-archive.mjs --strict   -> exit 1 if any privacy/link/secret issue exists
- *   node scripts/audit-public-archive.mjs --build-archive -> enforce strict pass, write
- *       archive/PUBLIC_RELEASE_MANIFEST.json + archive/versionguard-research-archive-v0.1.0-research.tar.gz + .sha256
+ *   node scripts/audit-public-archive.mjs --build-archive [--release-tag v0.1.1-research] -> enforce strict pass, write
+ *       archive/PUBLIC_RELEASE_MANIFEST[_<tag>].json + archive/versionguard-research-archive-<tag>.tar.gz + .sha256
  */
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -22,12 +22,16 @@ const EXCLUDED_DIRS = new Set([
   'dist',
   'coverage',
   '.versionguard',
-  'archive'
+  'archive',
+  '_audit_inputs'
 ]);
 
-// Explicitly excluded subpaths (raw private logs, temporary workspaces, installed node_modules inside fixtures/_deps)
+// Explicitly excluded subpaths (raw private logs, temporary workspaces, generated outputs, stray canary dir)
 const EXCLUDED_REL_PREFIXES = [
   'benchmarks/results/raw/',
+  'benchmarks/results/generated/',
+  'benchmarks/results/_canary_mxc_tmp/',
+  'benchmarks/pivot-option-b/generated/',
   'benchmarks/workspaces/',
   'benchmarks/_tools/node_modules/',
   'spike/.tmp-bench/'
@@ -146,6 +150,7 @@ function runAudit() {
     nonSyntheticEmails: [],
     brokenMarkdownLinks: auditMarkdownLinks(files),
     pngMetadataChunks: auditPngMetadata(files),
+    crlfTextFiles: [],
     checkedFileCount: files.length
   };
 
@@ -158,7 +163,11 @@ function runAudit() {
     }
     let content;
     try {
-      content = fs.readFileSync(full, 'utf8');
+      const rawBuf = fs.readFileSync(full);
+      if (rawBuf.includes(13) && (rel.startsWith('fixtures/_deps/') || rel === 'examples/zod-v4-demo/package-lock.json')) {
+        findings.crlfTextFiles.push(rel);
+      }
+      content = rawBuf.toString('utf8');
     } catch {
       continue;
     }
@@ -170,7 +179,11 @@ function runAudit() {
       if (/(?:[A-Za-z]:[\\/]+Users[\\/]+|\/(?:mnt\/)?c\/Users\/|file:\/\/\/[A-Za-z]:\/Users\/)/i.test(line)) {
         findings.privateHostPaths.push({ file: rel, line: ln, sample: line.trim().slice(0, 140) });
       }
-      if (currentUser.length > 0 && userPathRe.test(line)) {
+      // Check both current runner user AND any hard-coded /home/<user>/ (excluding container `/home/bench` & docs placeholders)
+      if (
+        (currentUser.length > 0 && userPathRe.test(line)) ||
+        /\/home\/(?!bench\b|user\b|runner\b|<)[A-Za-z0-9._-]+\//i.test(line)
+      ) {
         findings.machineUsernames.push({ file: rel, line: ln, sample: line.trim().slice(0, 140) });
       }
       if (
@@ -217,40 +230,44 @@ function runAudit() {
     findings.potentialSecrets.length === 0 &&
     findings.nonSyntheticEmails.length === 0 &&
     findings.brokenMarkdownLinks.length === 0 &&
-    findings.pngMetadataChunks.length === 0;
+    findings.pngMetadataChunks.length === 0 &&
+    findings.crlfTextFiles.length === 0;
 
   return { findings, privacyAuditPassed, runtimeLicenses, manifestEntries };
 }
 
 const strict = process.argv.includes('--strict');
 const buildArchive = process.argv.includes('--build-archive');
+const tagIdx = process.argv.indexOf('--release-tag');
+const releaseTag = tagIdx !== -1 && process.argv[tagIdx + 1] ? process.argv[tagIdx + 1] : 'v0.1.1-research';
 const { findings, privacyAuditPassed, runtimeLicenses, manifestEntries } = runAudit();
 
 if (buildArchive) {
   if (!privacyAuditPassed) {
-    console.error('BLOCKED: Privacy/link/metadata audit failed:', JSON.stringify(findings, null, 2));
+    console.error('BLOCKED: Privacy/link/metadata/LF audit failed:', JSON.stringify(findings, null, 2));
     process.exit(1);
   }
 
   const archiveDir = path.join(ROOT, 'archive');
   fs.mkdirSync(archiveDir, { recursive: true });
 
+  const manifestFileName =
+    releaseTag === 'v0.1.0-research' ? 'PUBLIC_RELEASE_MANIFEST.json' : `PUBLIC_RELEASE_MANIFEST_${releaseTag}.json`;
   const manifestObj = {
-    schemaVersion: '1.1.0',
+    schemaVersion: '1.2.0',
     generatedAt: new Date().toISOString(),
     project: 'VersionGuard',
-    researchReleaseTag: 'v0.1.0-research',
+    researchReleaseTag: releaseTag,
     researchTitle:
       'Do Modern Coding Agents Still Need Version-Aware Guardrails? An Empirical Study of 39 Coding-Agent Runs and 36 Deterministic CI Cases',
-    status: 'ARCHIVED_RESEARCH_ARTIFACT',
+    status: 'CORRECTED_RESEARCH_ARTIFACT',
     pocVersion: '0.1.0-poc.0',
     license: 'MIT',
     runtimeDependencies: runtimeLicenses,
     publicReleaseCandidateExcludedPrefixes: [...EXCLUDED_REL_PREFIXES, '**/node_modules/'],
     totalCandidateFiles: manifestEntries.length,
     totalCandidateBytes: manifestEntries.reduce((a, f) => a + f.bytes, 0),
-    archivePackagingNote:
-      'The release archive tarball contains all totalCandidateFiles plus archive/PUBLIC_RELEASE_MANIFEST.json itself (+1 file).',
+    archivePackagingNote: `The release archive tarball contains all totalCandidateFiles plus archive/${manifestFileName} itself (+1 file).`,
     privacyAuditPassed,
     privacyAuditSummary: {
       privateHostPathsCount: findings.privateHostPaths.length,
@@ -258,19 +275,20 @@ if (buildArchive) {
       potentialSecretsCount: findings.potentialSecrets.length,
       nonSyntheticEmailsCount: findings.nonSyntheticEmails.length,
       brokenMarkdownLinksCount: findings.brokenMarkdownLinks.length,
-      pngMetadataChunksCount: findings.pngMetadataChunks.length
+      pngMetadataChunksCount: findings.pngMetadataChunks.length,
+      crlfFixtureFilesCount: findings.crlfTextFiles.length
     },
     files: manifestEntries
   };
 
-  const manifestPath = path.join(archiveDir, 'PUBLIC_RELEASE_MANIFEST.json');
+  const manifestPath = path.join(archiveDir, manifestFileName);
   fs.writeFileSync(manifestPath, `${JSON.stringify(manifestObj, null, 2)}\n`, 'utf8');
 
-  const archiveName = 'versionguard-research-archive-v0.1.0-research.tar.gz';
+  const archiveName = `versionguard-research-archive-${releaseTag}.tar.gz`;
   const archivePath = path.join(archiveDir, archiveName);
   const fileListPath = path.join(os.tmpdir(), `vg-archive-files-${Date.now()}.txt`);
   try {
-    const tarFiles = [...manifestEntries.map((e) => e.path), 'archive/PUBLIC_RELEASE_MANIFEST.json'];
+    const tarFiles = [...manifestEntries.map((e) => e.path), `archive/${manifestFileName}`];
     fs.writeFileSync(fileListPath, `${tarFiles.join('\n')}\n`, 'utf8');
     execFileSync('tar', ['-czf', archivePath, '-T', fileListPath], {
       cwd: ROOT,
@@ -300,8 +318,9 @@ if (buildArchive) {
     JSON.stringify(
       {
         status: 'LOCAL_ARCHIVE_VERIFIED',
+        releaseTag,
         privacyAuditPassed,
-        manifestPath: 'archive/PUBLIC_RELEASE_MANIFEST.json',
+        manifestPath: `archive/${manifestFileName}`,
         archivePath: `archive/${archiveName}`,
         checksumPath: `archive/${archiveName}.sha256`,
         archiveBytes: tarBuf.length,

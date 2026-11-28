@@ -1,6 +1,7 @@
 # Privacy Policy — VersionGuard
 
 - **Zero Telemetry:** VersionGuard collects no analytics, crash reports, usage counters, or machine identifiers.
-- **Offline Execution:** Core analysis (`check`, `inspect`, `explain`, `baseline`, `hook`) requires no internet connection and initiates zero outbound TCP/HTTP connections.
-- **Secret Exclusion:** `.env` and `.env.*` files are blocked at the sandboxed filesystem boundary and never read or included in diagnostic output.
-- **Third-Party Coding Agents:** When integrated with external AI coding agents (such as Claude Code), those agents operate under their respective providers' privacy terms and transmit prompt context (including structured `[VersionGuard Advisory]` diagnostics returned via `additionalContext`) to their configured model endpoints.
+- **Offline Execution:** Core analysis (`check`, `inspect`, `explain`, `baseline`, `hook`) requires no internet connection and initiates zero outbound TCP, TLS, HTTP, HTTPS, or `fetch` connections.
+- **Sensitive-File Exclusion & Known Frozen-PoC Caveat:** Direct reads of `.env` and `.env.*` files are blocked at the `SandboxedFs` boundary. Note that in the frozen `0.1.0-poc.0` research build, an in-project symlink targeting `.env` bypassed the pre-`realpath` basename check (`VG-AUD-016`, fixed in the separate `0.1.1-poc.0` engineering branch by re-checking `.env`/`.git` after `fs.realpathSync.native`).
+- **Benchmark Transcript Privacy (`AMEND-009`):** Raw unredacted Docker/Codex transcripts (`benchmarks/results/raw/`) are excluded from public commits and release tarballs. Only structured aggregate/per-run metrics and strictly sanitized container command + exit-code excerpts (`benchmarks/results/reclassification-evidence-sanitized.json`) are published.
+- **Third-Party Coding Agents:** When integrated with external AI coding agents, those agents operate under their respective providers' privacy terms and transmit prompt context (including structured `[VersionGuard Advisory]` diagnostics returned via `additionalContext`) to their configured model endpoints.

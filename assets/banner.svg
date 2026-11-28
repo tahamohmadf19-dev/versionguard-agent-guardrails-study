@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="1200" height="310" role="img" aria-labelledby="vg-banner-title vg-banner-desc">
   <title id="vg-banner-title">VersionGuard — Do Modern Coding Agents Still Need Version-Aware Guardrails?</title>
-  <desc id="vg-banner-desc">Minimalist dark navy technical research banner showing title, subtitle, and study scope of 39 agent runs and 36 deterministic CI cases.</desc>
+  <desc id="vg-banner-desc">Minimalist dark navy research banner describing the 39-run Codex CLI (gpt-6.2-sol) and 36-case deterministic CI evaluation.</desc>
   <defs>
     <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0B1220"/>
@@ -20,7 +20,6 @@
   <rect x="1" y="1" width="1198" height="308" rx="16" fill="url(#heroBg)" stroke="#1E293B" stroke-width="2"/>
   <rect x="2" y="2" width="1196" height="306" rx="15" fill="url(#grid)"/>
 
-  <!-- Subtle right-side geometric dependency graph motif -->
   <g opacity="0.28" stroke="#38BDF8" stroke-width="1.5" fill="none">
     <line x1="940" y1="68" x2="1030" y2="122"/>
     <line x1="1030" y1="122" x2="1125" y2="82"/>
@@ -37,7 +36,6 @@
     <circle cx="1148" cy="178" r="4" fill="#0B1220"/>
   </g>
 
-  <!-- Left compact emblem -->
   <g transform="translate(52, 62)">
     <rect x="0" y="0" width="84" height="84" rx="18" fill="#090F1C" stroke="#1E293B" stroke-width="2"/>
     <polygon points="42,12 68,26 68,54 42,72 16,54 16,26" fill="none" stroke="#22D3EE" stroke-width="2" stroke-opacity="0.8"/>
@@ -48,22 +46,19 @@
     <circle cx="42" cy="55" r="4.5" fill="#06B6D4"/>
   </g>
 
-  <!-- Top eyebrow / status pill -->
   <g transform="translate(158, 62)">
-    <rect x="0" y="0" width="280" height="26" rx="13" fill="#0F2937" stroke="#155E75" stroke-width="1"/>
+    <rect x="0" y="0" width="320" height="26" rx="13" fill="#0F2937" stroke="#155E75" stroke-width="1"/>
     <circle cx="14" cy="13" r="4" fill="#22D3EE"/>
-    <text x="27" y="17" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="0.6">ARCHIVED RESEARCH ARTIFACT · MIT</text>
+    <text x="27" y="17" fill="#67E8F9" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="0.5">OPEN RESEARCH ARTIFACT · v0.1.1-research</text>
   </g>
 
-  <!-- Brand & research title -->
   <text x="158" y="126" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="14" font-weight="600" letter-spacing="1.4">VERSIONGUARD · EMPIRICAL AI ENGINEERING STUDY</text>
   <text x="52" y="186" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="33" font-weight="700" letter-spacing="-0.4">Do Modern Coding Agents Still Need Version-Aware Guardrails?</text>
-  <text x="52" y="220" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18.5" font-weight="400">An Empirical Study of 39 Coding-Agent Runs and 36 Deterministic CI Cases</text>
+  <text x="52" y="220" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400">An Empirical Study of 39 Codex CLI (gpt-6.2-sol) Runs and 36 Deterministic CI Cases</text>
 
-  <!-- Bottom metric strip -->
   <rect x="52" y="246" width="1096" height="1" fill="#1E293B"/>
   <rect x="52" y="245" width="120" height="2.5" fill="url(#accentBar)"/>
-  <text x="52" y="278" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5">
-    <tspan fill="#E2E8F0" font-weight="600">Agent Study:</tspan> 9 Pilot + 30 Formal Runs (gpt-6.2-sol)   ·   <tspan fill="#E2E8F0" font-weight="600">CI Study:</tspan> 36 Frozen Git PR Cases   ·   <tspan fill="#67E8F9" font-weight="600">Outcomes:</tspan> Gate 3 NO-GO · Option B NO-GO
+  <text x="52" y="278" fill="#94A3B8" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12">
+    <tspan fill="#E2E8F0" font-weight="600">Agent Study:</tspan> 9 Pilot + 30 Formal (0/20 Baseline Errors · Inconclusive Ceiling)  ·  <tspan fill="#E2E8F0" font-weight="600">CI Study:</tspan> 36 Frozen PR Cases  ·  <tspan fill="#67E8F9" font-weight="600">Business Decision:</tspan> NO-GO
   </text>
 </svg>

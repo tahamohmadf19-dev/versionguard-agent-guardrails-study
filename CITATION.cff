@@ -1,19 +1,23 @@
 cff-version: 1.2.0
 message: "If you reference this empirical study, dataset, or benchmark harness, please cite this research artifact as below."
 type: software
-title: "VersionGuard: Do Modern Coding Agents Still Need Version-Aware Guardrails? An Empirical Study of 39 Coding-Agent Runs and 36 Deterministic CI Cases"
-version: "0.1.0-research"
-date-released: "2026-11-27"
+title: "VersionGuard: Do Modern Coding Agents Still Need Version-Aware Guardrails? An Empirical Study on Codex CLI (gpt-6.2-sol, 39 Runs) and 36 Deterministic CI Cases"
+version: "0.1.1-research"
+date-released: "2026-11-28"
 license: MIT
 repository-code: "https://github.com/tahamohmadf19-dev/versionguard-agent-guardrails-study"
 abstract: >-
   An open-source empirical study and frozen proof-of-concept (versionguard@0.1.0-poc.0)
-  evaluating whether modern frontier AI coding agents benefit from local-first,
-  TypeScript-compiler-backed version-aware guardrails and whether the same engine adds
-  differentiated value as a CI/PR dependency integrity gate. Includes 39 isolated Docker
-  Linux coding-agent runs (9 exploratory pilot + 30 formal Wave 1 runs on Codex CLI 0.167.0
-  with gpt-6.2-sol), 36 frozen deterministic CI/PR evaluation cases, and transparent
-  negative results (Gate 3 NO-GO and Option B NO-GO).
+  evaluating whether a local-first TypeScript-compiler-backed version-aware guardrail adds
+  measurable value on Codex CLI 0.167.0 (gpt-6.2-sol, 39 isolated Docker Linux runs: 9
+  exploratory pilot + 30 formal Wave 1 runs) or as a deterministic CI/PR gate (36 Git PR
+  cases, 0 LLM calls). In the live agent study, a zero-error baseline ceiling (0/20 formal
+  API/policy errors; 0/10 advisories delivered) yielded an inconclusive scientific result for
+  repair-loop reduction alongside measurable runtime/memory overhead, supporting a historical
+  NO-GO business decision; in the CI/PR study, configured incumbents achieved 97.56% F1 vs.
+  86.49% F1 for frozen VersionGuard CLI. Edition v0.1.1-research incorporates post-audit
+  scientific, statistical, and reproducibility corrections while preserving v0.1.0-research
+  historical evidence unchanged.
 authors:
   - name: "VersionGuard Project Contributors"
 keywords:

@@ -1,11 +1,15 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 
 function runNpmPackDryRunJson(): string {
+  const npmCacheDir = path.join(os.tmpdir(), 'vg-npm-pack-cache');
+  fs.mkdirSync(npmCacheDir, { recursive: true });
+  const env = { ...process.env, npm_config_cache: npmCacheDir };
   const nodeDir = path.dirname(process.execPath);
   const candidates = [
     path.join(nodeDir, 'node_modules', 'npm', 'bin', 'npm-cli.js'),
@@ -13,18 +17,20 @@ function runNpmPackDryRunJson(): string {
   ];
   const npmCli = candidates.find((p) => fs.existsSync(p));
   if (npmCli) {
-    return execFileSync(process.execPath, [npmCli, 'pack', '--dry-run', '--json'], {
+    return execFileSync(process.execPath, [npmCli, 'pack', '--dry-run', '--json', '--cache', npmCacheDir], {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      shell: false
+      shell: false,
+      env
     });
   }
-  return execFileSync('npm', ['pack', '--dry-run', '--json'], {
+  return execFileSync('npm', ['pack', '--dry-run', '--json', '--cache', npmCacheDir], {
     cwd: ROOT,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
-    shell: false
+    shell: false,
+    env
   });
 }
 

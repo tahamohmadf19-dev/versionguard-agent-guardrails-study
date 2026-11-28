@@ -40,3 +40,23 @@ Per Section 9 & Section 23 of the approved Master Plan:
 2. **Option B (CI/PR Policy & Migration Gate Pivot):** Reposition VersionGuard from real-time coding-agent `PostToolUse` hook to a deterministic **CI / pre-commit compatibility & anti-bypass gate** (`versionguard check --strict-policy`) where zero-token overhead and deterministic PR enforcement matter most.
 3. **Option C (Smaller / Fast-Tier Model Evaluation):** Evaluate VersionGuard specifically with fast/lightweight coding models (e.g., mini/flash/local models) that do not proactively grep `node_modules/*.d.ts` and exhibit non-zero API-drift failure rates.
 4. **Option D (Honest Open-Source Research Archive):** Publish the frozen `0.1.0-poc.0` engine and the empirical negative finding transparently as an evaluation case study on frontier coding agent tool-use vs deterministic hooks.
+
+---
+
+## 5. Post-Audit Scientific Clarification Addendum (`2026-11-28`, `v0.1.1-research`)
+
+> **Preservation Note:** Sections 1–4 above are preserved verbatim as the historical `2026-11-26` decision record (`v0.1.0-research`, commit `06c2398`). This addendum clarifies scientific terminology following the independent 30-finding audit (`VG-AUD-001`, `VG-AUD-002`, `VG-AUD-011`, `VG-AUD-012`) without altering the historical `NO-GO` business decision.
+
+1. **Product Decision (`NO-GO`) vs Scientific Verdict (`INCONCLUSIVE_ZERO_ERROR_BASELINE`):**
+   - The **Gate 3 `NO-GO` product decision stands unchanged**: stopping Wave 2–3 execution (`60/99` attempts conserved), halting React 19 expansion, and blocking commercial release were sound business decisions given `0` observed repair savings and `+10.17 s (+15.48%)` runtime overhead (`10.01 s` direct hook overhead on NTFS bind mounts).
+   - However, characterizing the core product hypothesis as **"falsified"** in Sections 1–3 overstated the statistical evidence. Because baseline Groups A and B committed `0/20` formal API errors (`0/26` if exploratory pilot runs are counted separately), the repair-reduction ratio is `0/0` (undefined), so the hypothesis is scientifically **inconclusive / untested under a zero-error ceiling effect**, NOT empirically disproven in general.
+2. **Exact Confidence Bounds & Non-Pooling:**
+   - Exploratory `v1.2.0` pilot runs (`n = 9`) and formal `v1.2.1` runs (`n = 30`) use different harnesses/acceptance criteria and must not be pooled for formal inference.
+   - For the formal baseline (`0/20` errors), the exact Clopper-Pearson 95% upper bound on the underlying error rate is **`13.91%` (one-sided)** and **`16.84%` (two-sided)**.
+3. **Token Split & Variance Clarification:**
+   - Formal `C − B` paired duration delta is **`+10.174 s` (`+15.48%`, SD `8.16 s`, 95% CI `[+4.34, +16.01] s`)**; host free RAM before formal runs dropped as low as `0.23 GB` (range `0.23–2.05 GB`, mean `0.83 GB` — environmental confounder).
+   - Total input tokens rose `+21,940` (`+15.96%`, paired 95% CI `[−1,128, +45,007]`, non-significant), driven by cached input tokens (`+24,409`), whereas **uncached (higher-cost) input tokens fell `−2,470` (`−18.91%`, paired 95% CI `[−8,932, +3,992]`, non-significant)**.
+4. **Exact `node_modules/zod` Inspection Definition:**
+   - Of the 30 formal runs, **`21/30 (70.0%: A 7, B 9, C 5)`** explicitly read `node_modules/zod/**/*.d.ts` files, **`23/30 (76.7%)`** read any file under `node_modules/zod`, and **`24/30 (80.0%)`** referenced `node_modules/zod` in any command (`F25-T09-R1-C` ran `ls` only).
+5. **Reclassification Audit Trail:**
+   - Sanitized command/exit-code evidence for the 3 reclassified formal `rg` commands (`F21-T07-R1-C`, `F27-T09-R1-B`, `F30-T10-R1-C`) is published in `benchmarks/results/reclassification-evidence-sanitized.json`. See [`docs/RESEARCH_CORRECTIONS.md`](../RESEARCH_CORRECTIONS.md) for the complete correction ledger.

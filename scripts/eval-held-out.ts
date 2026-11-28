@@ -18,7 +18,39 @@ interface LabelEntry {
 }
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const DATASET_NAME = process.argv[2] ?? 'held-out';
+
+function parseDatasetArg(argv: string[]): { requestedName: string; resolvedDirName: string; aliasNote: string | null } {
+  let rawArg = 'held-out';
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i] ?? '';
+    if (token === '--dataset') {
+      const next = argv[i + 1];
+      if (!next || next.startsWith('-')) {
+        throw new Error('Missing dataset name after --dataset (expected e.g. held-out-v2 or held-out).');
+      }
+      rawArg = next;
+      i += 1;
+    } else if (token.startsWith('--dataset=')) {
+      rawArg = token.slice('--dataset='.length);
+    } else if (!token.startsWith('-')) {
+      rawArg = token;
+    } else {
+      throw new Error(`Unknown option: ${token}. Usage: node scripts/eval-held-out.ts [--dataset] <held-out|held-out-v1|held-out-v2>`);
+    }
+  }
+  if (rawArg === 'held-out-v1') {
+    return {
+      requestedName: rawArg,
+      resolvedDirName: 'held-out',
+      aliasNote:
+        'Mapped historical alias `held-out-v1` to `fixtures/held-out`. Note: historical pre-fix metrics (93.75% P / 83.33% R / 88.24% F1) belonged to an earlier unarchived pre-fix PoC build and are NOT reproducible from the frozen 0.1.0-poc.0 engine (which produces 94.74% P / 100.00% R / 97.30% F1 with 1 v3 control FP on HO-15).'
+    };
+  }
+  return { requestedName: rawArg, resolvedDirName: rawArg, aliasNote: null };
+}
+
+const DATASET_ARG = parseDatasetArg(process.argv.slice(2));
+const DATASET_NAME = DATASET_ARG.resolvedDirName;
 const CASES_PATH = path.join(ROOT, 'fixtures', DATASET_NAME, 'cases.json');
 const LABELS_PATH = path.join(ROOT, 'benchmarks', 'ground-truth', `${DATASET_NAME}-labels.json`);
 const SEAL_PATH = path.join(ROOT, 'benchmarks', 'ground-truth', `${DATASET_NAME}-manifest.sha256.json`);
@@ -193,13 +225,18 @@ async function main(): Promise<void> {
     JSON.stringify(
       {
         evaluatedAt: new Date().toISOString(),
+        datasetRequested: DATASET_ARG.requestedName,
+        datasetResolved: DATASET_NAME,
+        aliasNote: DATASET_ARG.aliasNote,
         seal,
         totalCases: casesDoc.cases.length,
-        counts: { tp, fp, fn, validV3ControlFp, totalResolvedSymbols, totalAbstentions },
+        counts: { tp, fp, fn, validV3ControlFp, totalResolvedSymbols, totalAbstentions, totalDecisions },
         metrics: {
           precision: Number((precision * 100).toFixed(2)),
           recall: Number((recall * 100).toFixed(2)),
           f1: Number((f1 * 100).toFixed(2)),
+          abstentionRatePerDecision: Number((abstentionRate * 100).toFixed(2)),
+          abstentionRatePerCase: Number(((totalAbstentions / casesDoc.cases.length) * 100).toFixed(2)),
           abstentionRate: Number((abstentionRate * 100).toFixed(2)),
           avgDurationMs: Number((totalDurationMs / casesDoc.cases.length).toFixed(1)),
           peakRssMb

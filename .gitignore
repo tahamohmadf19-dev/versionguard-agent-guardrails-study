@@ -14,3 +14,6 @@ Thumbs.db
 .env.*
 archive/*.tar.gz
 archive/drafts/
+_audit_inputs/
+benchmarks/results/generated/
+benchmarks/pivot-option-b/generated/
