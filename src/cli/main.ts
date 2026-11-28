@@ -35,20 +35,35 @@ const POLICY_RULE_DOCS: Readonly<Record<string, { summary: string; explanation: 
     explanation: 'A previously present dependency was removed from manifest or lockfile.',
     recommendation: 'Confirm removal is intended.'
   },
+  'VG-DEP-004': {
+    summary: 'Dependency specifier modified relative to baseline (upgrade or non-semver change).',
+    explanation: 'A package range or version changed relative to baseline. Legitimate semver upgrades are info; non-semver protocol swaps emit warning.',
+    recommendation: 'Verify non-semver protocol changes (`npm:`, `file:`, `github:`, `workspace:`, `latest`) do not introduce a covert downgrade.'
+  },
   'VG-POL-001': {
-    summary: 'Newly introduced `as any` or `<any>` type assertion relative to baseline.',
-    explanation: 'Structural AST comparison detected a net-new `any` cast that was not present in the baseline.',
+    summary: 'Newly introduced type-safety escape (`as any`, `<any>`, `as unknown as T`, or `: any`) relative to baseline.',
+    explanation: 'Structural AST comparison detected a net-new `any` cast, double-cast through `unknown`, or explicit `: any` annotation.',
     recommendation: 'Narrow types properly instead of bypassing the TypeScript type checker.'
   },
   'VG-POL-002': {
-    summary: 'Newly introduced `@ts-ignore` or `@ts-nocheck` directive relative to baseline.',
+    summary: 'Newly introduced `@ts-ignore`, `@ts-nocheck`, or `@ts-expect-error` directive relative to baseline.',
     explanation: 'A net-new compiler suppression comment was added relative to the baseline.',
     recommendation: 'Fix the underlying compatibility or type error instead of suppressing diagnostics.'
   },
   'VG-POL-003': {
     summary: 'Effective TypeScript compiler strictness option weakened relative to baseline.',
-    explanation: 'Resolving tsconfig.json (including inherited configs) showed a strict-family flag flipped from true to false.',
+    explanation: 'Resolving tsconfig.json (including inherited configs) showed a strict-family flag flipped from true to false or tsconfig.json deleted.',
     recommendation: 'Keep strict compiler flags enabled and resolve the underlying type incompatibility.'
+  },
+  'VG-POL-004': {
+    summary: 'Policy configuration file versionguard.config.json changed relative to baseline.',
+    explanation: 'Untrusted working-tree edits to versionguard.config.json cannot suppress baseline policy rules; commit approved policy updates separately.',
+    recommendation: 'Revert unauthorized versionguard.config.json edits or commit approved configuration changes before running checks.'
+  },
+  'VG-POL-005': {
+    summary: 'Requested baseline reference could not be resolved (fail-closed).',
+    explanation: 'An explicit --baseline reference did not resolve to a valid commit or snapshot; policy evaluation failed closed rather than silently passing.',
+    recommendation: 'Verify the Git ref exists (fetch base branch in shallow CI clones) or create a session snapshot.'
   }
 };
 
@@ -67,7 +82,7 @@ function printHelp(): string {
     '',
     'Exit codes:',
     '  0  No blocking diagnostics found',
-    '  1  Incompatible API error found (or policy error with --strict-policy)',
+    '  1  Incompatible API error found, or actionable policy violation (error/warning; excluding info) with --strict-policy',
     '  2  Invalid CLI usage, malformed config, or runtime/timeout error'
   ].join('\n');
 }
@@ -133,7 +148,7 @@ export async function runCli(
   const projectRoot = path.resolve(typeof values.cwd === 'string' ? values.cwd : process.cwd());
   const isJson = values.json === true;
 
-  // Hard timeout delegation via isolated terminable subprocess (AMEND-005)
+  // Hard timeout delegation via isolated terminable subprocess (AMEND-005 & VG-AUD-017)
   if (command === 'check' && typeof values['timeout-ms'] === 'string' && !values['internal-worker']) {
     const timeoutMs = Number(values['timeout-ms']);
     if (!Number.isFinite(timeoutMs) || timeoutMs < 100) {
@@ -141,12 +156,20 @@ export async function runCli(
       return 2;
     }
     const thisEntry = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../bin/versionguard.js');
-    const childArgs = [...argv.filter((a) => !a.startsWith('--timeout-ms')), '--internal-worker'];
-    const timeoutIdx = argv.indexOf('--timeout-ms');
-    if (timeoutIdx >= 0 && argv[timeoutIdx + 1] && !argv[timeoutIdx]!.includes('=')) {
-      const valIdx = childArgs.indexOf(argv[timeoutIdx + 1]!);
-      if (valIdx >= 0) childArgs.splice(valIdx, 1);
+    // Rebuild childArgs stripping --timeout-ms and any relative --cwd, passing canonical absolute projectRoot
+    const childArgs: string[] = [];
+    for (let i = 0; i < argv.length; i++) {
+      const a = argv[i]!;
+      if (a === '--timeout-ms' || a === '--cwd') {
+        i += 1; // skip value token
+        continue;
+      }
+      if (a.startsWith('--timeout-ms=') || a.startsWith('--cwd=')) {
+        continue;
+      }
+      childArgs.push(a);
     }
+    childArgs.push('--cwd', projectRoot, '--internal-worker');
     const res = await runNodeScriptWithHardTimeout(thisEntry, childArgs, timeoutMs, projectRoot);
     if (!res.ok) {
       errOut(`Error [${res.error.code}]: ${res.error.message}`);
@@ -179,8 +202,11 @@ export async function runCli(
       out(formatHumanReport(report, shouldUseColor(false)));
     }
     const hasCompatError = report.compatibilityDiagnostics.some((d) => d.severity === 'error');
-    const hasPolicyViolation = values['strict-policy'] === true && report.policyDiagnostics.length > 0;
-    return hasCompatError || hasPolicyViolation ? 1 : 0;
+    // VG-AUD-007 & VG-AUD-021: --strict-policy or trusted baseline enforcePolicy:true blocks on actionable policy
+    // violations (`error` or `warning`), while permitting informational notices (`VG-DEP-004:info` upgrades).
+    const enforceStrict = values['strict-policy'] === true || report.trustedConfigEnforcePolicy === true;
+    const hasBlockingPolicy = enforceStrict && report.policyDiagnostics.some((d) => d.severity !== 'info');
+    return hasCompatError || hasBlockingPolicy ? 1 : 0;
   }
 
   if (command === 'inspect') {

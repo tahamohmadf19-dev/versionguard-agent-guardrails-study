@@ -1,6 +1,6 @@
 {
   "name": "versionguard",
-  "version": "0.1.0-poc.0",
+  "version": "0.1.1-poc.0",
   "description": "Local-first, deterministic dependency intelligence and compatibility enforcement layer for AI coding agents.",
   "license": "MIT",
   "type": "module",

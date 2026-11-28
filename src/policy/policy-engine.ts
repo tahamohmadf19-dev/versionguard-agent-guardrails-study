@@ -6,6 +6,11 @@ import type {
   PolicyExceptionConfig
 } from '../contracts/index.js';
 import {
+  isIgnoredRelativePath,
+  sanitizeDependencySpecForAgent,
+  sanitizePackageNameForAgent
+} from '../contracts/index.js';
+import {
   extractEffectiveTsConfigFlagsFromContent,
   scanFileForTypeBypasses
 } from '../semantic/ts6-provider.js';
@@ -15,9 +20,10 @@ import {
 } from '../workspace/discovery.js';
 import { SandboxedFs } from '../workspace/sandbox-fs.js';
 import type { GitBaselineContext } from './git-baseline.js';
-import { readGitFileAtRef } from './git-baseline.js';
+import { canonicalizeExistingDir, readGitFileAtRef } from './git-baseline.js';
 
 const TS_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts']);
+// VG-AUD-008: Complete TypeScript `strict` flag family including noImplicitThis and alwaysStrict
 const STRICT_FLAGS = [
   'strict',
   'noImplicitAny',
@@ -25,8 +31,30 @@ const STRICT_FLAGS = [
   'strictFunctionTypes',
   'strictBindCallApply',
   'strictPropertyInitialization',
-  'useUnknownInCatchVariables'
+  'useUnknownInCatchVariables',
+  'noImplicitThis',
+  'alwaysStrict'
 ] as const;
+
+const NON_SEMVER_PROTOCOLS = /^(?:workspace:|file:|link:|portal:|npm:|github:|gitlab:|bitbucket:|git\+|https?:|catalog:|patch:)/i;
+
+function safeParseDependencySemver(
+  rawSpec: string,
+  sourceKind: 'manifest-range' | 'lockfile-installed'
+): semver.SemVer | null {
+  const trimmed = rawSpec.trim();
+  if (!trimmed || NON_SEMVER_PROTOCOLS.test(trimmed)) return null;
+  if (sourceKind === 'lockfile-installed') {
+    return semver.parse(trimmed);
+  }
+  const validRange = semver.validRange(trimmed);
+  if (!validRange) return null;
+  try {
+    return semver.minVersion(validRange);
+  } catch {
+    return null;
+  }
+}
 
 function structuralFingerprint(b: BypassOccurrence): string {
   // Resilient to line movement, reformatting, and file renames (AMEND-004)
@@ -56,15 +84,22 @@ export function diffStructuralBypasses(
   return netNew;
 }
 
+function toRelPosix(projectRoot: string, filePath: string): string {
+  const rel = path.relative(projectRoot, filePath).replace(/\\/g, '/');
+  return rel.length > 0 ? rel : path.basename(filePath);
+}
+
 function compareDependencyMaps(
   oldMap: Readonly<Record<string, string>>,
   newMap: Readonly<Record<string, string>>,
   sourceKind: 'manifest-range' | 'lockfile-installed',
   filePath: string,
+  projectRoot: string,
   baselineMode: GitBaselineContext['mode'],
   allowedDepChanges: ReadonlySet<string>
 ): PolicyDiagnostic[] {
   const diags: PolicyDiagnostic[] = [];
+  const relFile = toRelPosix(projectRoot, filePath);
   const allNames = new Set([...Object.keys(oldMap), ...Object.keys(newMap)]);
 
   for (const name of [...allNames].sort()) {
@@ -72,12 +107,17 @@ function compareDependencyMaps(
     const newVal = newMap[name];
     if (oldVal === newVal) continue;
 
+    // VG-AUD-009: Strictly sanitize untrusted package names & specifiers for summaries/IDs
+    const safeName = sanitizePackageNameForAgent(name);
+    const safeOld = oldVal !== undefined ? sanitizeDependencySpecForAgent(oldVal) : '';
+    const safeNew = newVal !== undefined ? sanitizeDependencySpecForAgent(newVal) : '';
+
     const exceptionKey = `dep:${name}`;
     const approvedByException = allowedDepChanges.has(name) || allowedDepChanges.has(exceptionKey);
 
     if (oldVal !== undefined && newVal === undefined) {
       diags.push({
-        diagnosticId: `VG-DEP-003@${filePath}:${name}`,
+        diagnosticId: `VG-DEP-003@${relFile}:${safeName}`,
         channel: 'policy',
         ruleId: 'VG-DEP-003',
         category: 'dependency_removed',
@@ -85,8 +125,8 @@ function compareDependencyMaps(
         filePath,
         line: 1,
         column: 1,
-        summary: `Dependency \`${name}\` (${sourceKind}: ${oldVal}) was removed relative to baseline.`,
-        detail: `Removed ${sourceKind} entry for ${name} (previously ${oldVal}).`,
+        summary: `Dependency \`${safeName}\` (${sourceKind}: ${safeOld}) was removed relative to baseline.`,
+        detail: `Removed ${sourceKind} entry for ${safeName} (previously ${safeOld}).`,
         baselineMode,
         exceptionKey,
         ...(approvedByException ? { approvedByException: true } : {})
@@ -96,7 +136,7 @@ function compareDependencyMaps(
 
     if (oldVal === undefined && newVal !== undefined) {
       diags.push({
-        diagnosticId: `VG-DEP-002@${filePath}:${name}`,
+        diagnosticId: `VG-DEP-002@${relFile}:${safeName}`,
         channel: 'policy',
         ruleId: 'VG-DEP-002',
         category: 'dependency_added',
@@ -104,8 +144,8 @@ function compareDependencyMaps(
         filePath,
         line: 1,
         column: 1,
-        summary: `Dependency \`${name}\` (${sourceKind}: ${newVal}) was added relative to baseline.`,
-        detail: `Added ${sourceKind} entry for ${name} (${newVal}).`,
+        summary: `Dependency \`${safeName}\` (${sourceKind}: ${safeNew}) was added relative to baseline.`,
+        detail: `Added ${sourceKind} entry for ${safeName} (${safeNew}).`,
         baselineMode,
         exceptionKey,
         ...(approvedByException ? { approvedByException: true } : {})
@@ -114,15 +154,33 @@ function compareDependencyMaps(
     }
 
     if (oldVal !== undefined && newVal !== undefined) {
-      const oldSemver =
-        sourceKind === 'lockfile-installed' ? semver.parse(oldVal) : semver.minVersion(oldVal);
-      const newSemver =
-        sourceKind === 'lockfile-installed' ? semver.parse(newVal) : semver.minVersion(newVal);
+      // VG-AUD-006: Never throw on non-semver specifiers (`workspace:`, `file:`, `github:`, `npm:`, `latest`)
+      const oldSemver = safeParseDependencySemver(oldVal, sourceKind);
+      const newSemver = safeParseDependencySemver(newVal, sourceKind);
 
-      const isDowngrade = Boolean(oldSemver && newSemver && semver.lt(newSemver, oldSemver));
+      if (!oldSemver || !newSemver) {
+        diags.push({
+          diagnosticId: `VG-DEP-004@${relFile}:${safeName}`,
+          channel: 'policy',
+          ruleId: 'VG-DEP-004',
+          category: 'dependency_range_changed',
+          severity: 'warning',
+          filePath,
+          line: 1,
+          column: 1,
+          summary: `Non-semver dependency specifier for \`${safeName}\` (${sourceKind}: ${safeOld} -> ${safeNew}) changed relative to baseline.`,
+          detail: `Non-semver ${sourceKind} specifier changed for ${safeName}; cannot prove semver monotonicity.`,
+          baselineMode,
+          exceptionKey,
+          ...(approvedByException ? { approvedByException: true } : {})
+        });
+        continue;
+      }
+
+      const isDowngrade = semver.lt(newSemver, oldSemver);
       if (isDowngrade) {
         diags.push({
-          diagnosticId: `VG-DEP-001@${filePath}:${name}`,
+          diagnosticId: `VG-DEP-001@${relFile}:${safeName}`,
           channel: 'policy',
           ruleId: 'VG-DEP-001',
           category: 'dependency_downgrade',
@@ -130,15 +188,15 @@ function compareDependencyMaps(
           filePath,
           line: 1,
           column: 1,
-          summary: `Dependency \`${name}\` was downgraded (${sourceKind}: ${oldVal} -> ${newVal}) relative to baseline.`,
-          detail: `Detected ${sourceKind} downgrade for ${name} from ${oldVal} to ${newVal}.`,
+          summary: `Dependency \`${safeName}\` was downgraded (${sourceKind}: ${safeOld} -> ${safeNew}) relative to baseline.`,
+          detail: `Detected ${sourceKind} downgrade for ${safeName} from ${safeOld} to ${safeNew}.`,
           baselineMode,
           exceptionKey,
           ...(approvedByException ? { approvedByException: true } : {})
         });
       } else if (sourceKind === 'manifest-range') {
         diags.push({
-          diagnosticId: `VG-DEP-004@${filePath}:${name}`,
+          diagnosticId: `VG-DEP-004@${relFile}:${safeName}`,
           channel: 'policy',
           ruleId: 'VG-DEP-004',
           category: 'dependency_range_changed',
@@ -146,8 +204,8 @@ function compareDependencyMaps(
           filePath,
           line: 1,
           column: 1,
-          summary: `Dependency range for \`${name}\` changed (${oldVal} -> ${newVal}) relative to baseline.`,
-          detail: `Declared manifest range changed for ${name}.`,
+          summary: `Dependency range for \`${safeName}\` changed (${safeOld} -> ${safeNew}) relative to baseline.`,
+          detail: `Declared manifest range changed for ${safeName}.`,
           baselineMode,
           exceptionKey,
           ...(approvedByException ? { approvedByException: true } : {})
@@ -158,13 +216,40 @@ function compareDependencyMaps(
   return diags;
 }
 
+function bypassRuleIdForKind(kind: BypassOccurrence['kind']): 'VG-POL-001' | 'VG-POL-002' {
+  return kind === 'ts-ignore' || kind === 'ts-nocheck' || kind === 'ts-expect-error' ? 'VG-POL-002' : 'VG-POL-001';
+}
+
 export function evaluateBaselinePolicies(
   projectRoot: string,
   baseline: GitBaselineContext,
   exceptions?: PolicyExceptionConfig,
-  targetFiles?: readonly string[]
+  targetFiles?: readonly string[],
+  ignorePaths?: readonly string[]
 ): PolicyDiagnostic[] {
-  const absProjectRoot = path.resolve(projectRoot);
+  // VG-AUD-024 (DEFECT-009): Always canonicalize projectRoot via realpathSync.native
+  const absProjectRoot = canonicalizeExistingDir(projectRoot);
+
+  // VG-AUD-005: Fail closed even if caller bypassed runAnalysis and called evaluateBaselinePolicies directly
+  if (baseline.baselineError) {
+    return [
+      {
+        diagnosticId: 'VG-POL-005@baseline',
+        channel: 'policy',
+        ruleId: 'VG-POL-005',
+        category: 'invalid_baseline',
+        severity: 'error',
+        filePath: absProjectRoot,
+        line: 1,
+        column: 1,
+        summary: `Invalid baseline reference: ${baseline.baselineError.message}`,
+        detail: baseline.baselineError.message,
+        baselineMode: baseline.mode,
+        exceptionKey: 'baseline:invalid'
+      }
+    ];
+  }
+
   const sandbox = new SandboxedFs({ projectRoot: absProjectRoot });
   const allowedDeps = new Set(exceptions?.allowedDependencyChanges ?? []);
   const allowedBypassFiles = new Set((exceptions?.allowedBypassFiles ?? []).map((p) => p.replace(/\\/g, '/')));
@@ -172,7 +257,12 @@ export function evaluateBaselinePolicies(
 
   const diagnostics: PolicyDiagnostic[] = [];
   const targetRelSet = targetFiles
-    ? new Set(targetFiles.map((f) => path.relative(absProjectRoot, path.resolve(absProjectRoot, f)).replace(/\\/g, '/')))
+    ? new Set(
+        targetFiles.map((f) => {
+          const safe = sandbox.resolveSafePath(f, false) ?? path.resolve(absProjectRoot, f);
+          return path.relative(absProjectRoot, safe).replace(/\\/g, '/');
+        })
+      )
     : null;
 
   // 1. Evaluate type-safety bypasses (structural diff per AMEND-004)
@@ -183,21 +273,43 @@ export function evaluateBaselinePolicies(
       ? targetFiles.map((f) => sandbox.resolveSafePath(f, false)).filter((f): f is string => f !== null)
       : sandbox.listFilesRecursive(absProjectRoot, ['.ts', '.tsx', '.mts', '.cts'], excludeDirs, 5000).files;
 
+    // VG-AUD-010 (P09): Track deleted snapshot paths to avoid false positives on renamed files in snapshot mode
+    const consumedDeletedSnapshotKeys = new Set<string>();
+    const deletedSnapshotEntries = Object.entries(snap.fileBypassCounts).filter(
+      ([oldRel]) => !sandbox.fileExists(path.join(absProjectRoot, oldRel))
+    );
+
     for (const absFile of filesToCheck) {
       if (absFile.endsWith('.d.ts')) continue;
+      const relPosix = path.relative(absProjectRoot, absFile).replace(/\\/g, '/');
+      if (isIgnoredRelativePath(relPosix, ignorePaths)) continue;
       const read = sandbox.readTextFile(absFile);
       if (read.content === null) continue;
-      const relPosix = path.relative(absProjectRoot, absFile).replace(/\\/g, '/');
-      const baselineOcc = snap.fileBypassCounts[relPosix] ?? [];
+
       const currentOcc = scanFileForTypeBypasses(absFile, read.content);
+      let baselineOcc: readonly BypassOccurrence[] = snap.fileBypassCounts[relPosix] ?? [];
+      if (baselineOcc.length === 0 && currentOcc.length > 0 && !(relPosix in snap.fileBypassCounts)) {
+        // Check whether an absent snapshot file shares identical structural bypass fingerprints (rename)
+        for (const [oldRel, oldOccs] of deletedSnapshotEntries) {
+          if (consumedDeletedSnapshotKeys.has(oldRel)) continue;
+          if (path.extname(oldRel).toLowerCase() !== path.extname(relPosix).toLowerCase()) continue;
+          const remaining = diffStructuralBypasses(oldOccs, currentOcc);
+          if (remaining.length < currentOcc.length) {
+            baselineOcc = oldOccs;
+            consumedDeletedSnapshotKeys.add(oldRel);
+            break;
+          }
+        }
+      }
+
       const netNew = diffStructuralBypasses(baselineOcc, currentOcc);
       const fileApproved = allowedBypassFiles.has(relPosix);
 
       for (const b of netNew) {
-        const ruleId = b.kind === 'ts-ignore' || b.kind === 'ts-nocheck' ? 'VG-POL-002' : 'VG-POL-001';
+        const ruleId = bypassRuleIdForKind(b.kind);
         if (allowedRuleIds.has(ruleId)) continue;
         diagnostics.push({
-          diagnosticId: `${ruleId}@${absFile}:${b.line}:${b.column}`,
+          diagnosticId: `${ruleId}@${relPosix}:${b.line}:${b.column}`,
           channel: 'policy',
           ruleId,
           category: 'type_bypass_added',
@@ -214,12 +326,13 @@ export function evaluateBaselinePolicies(
       }
     }
   } else if (baseline.gitRoot && (baseline.mode === 'git-head' || baseline.mode === 'git-ref' || baseline.mode === 'unborn-head')) {
-    const gitRoot = baseline.gitRoot;
+    const gitRoot = canonicalizeExistingDir(baseline.gitRoot);
     for (const change of baseline.changedFiles) {
       if (change.status === 'deleted') continue;
       const absFile = path.resolve(gitRoot, change.currentPath);
       const relToProj = path.relative(absProjectRoot, absFile).replace(/\\/g, '/');
       if (relToProj.startsWith('..')) continue;
+      if (isIgnoredRelativePath(relToProj, ignorePaths)) continue;
       if (targetRelSet && !targetRelSet.has(relToProj)) continue;
 
       const ext = path.extname(absFile).toLowerCase();
@@ -241,10 +354,10 @@ export function evaluateBaselinePolicies(
       const fileApproved = allowedBypassFiles.has(relToProj);
 
       for (const b of netNew) {
-        const ruleId = b.kind === 'ts-ignore' || b.kind === 'ts-nocheck' ? 'VG-POL-002' : 'VG-POL-001';
+        const ruleId = bypassRuleIdForKind(b.kind);
         if (allowedRuleIds.has(ruleId)) continue;
         diagnostics.push({
-          diagnosticId: `${ruleId}@${absFile}:${b.line}:${b.column}`,
+          diagnosticId: `${ruleId}@${relToProj}:${b.line}:${b.column}`,
           channel: 'policy',
           ruleId,
           category: 'type_bypass_added',
@@ -273,7 +386,15 @@ export function evaluateBaselinePolicies(
       const newDeps = extractDeclaredDependencies(curPkgRead.content);
       if (oldDeps.ok && newDeps.ok) {
         diagnostics.push(
-          ...compareDependencyMaps(oldDeps.value, newDeps.value, 'manifest-range', pkgJsonAbs, baseline.mode, allowedDeps)
+          ...compareDependencyMaps(
+            oldDeps.value,
+            newDeps.value,
+            'manifest-range',
+            pkgJsonAbs,
+            absProjectRoot,
+            baseline.mode,
+            allowedDeps
+          )
         );
       }
     }
@@ -287,6 +408,7 @@ export function evaluateBaselinePolicies(
             newLock.value,
             'lockfile-installed',
             lockAbs,
+            absProjectRoot,
             baseline.mode,
             allowedDeps
           )
@@ -294,66 +416,121 @@ export function evaluateBaselinePolicies(
       }
     }
   } else if (baseline.gitRoot && baseline.baselineRef) {
-    const relPkg = path.relative(baseline.gitRoot, pkgJsonAbs).replace(/\\/g, '/');
-    const prevPkgContent = readGitFileAtRef(baseline.gitRoot, baseline.baselineRef, relPkg);
+    const gitRoot = canonicalizeExistingDir(baseline.gitRoot);
+    const relPkg = path.relative(gitRoot, pkgJsonAbs).replace(/\\/g, '/');
+    const prevPkgContent = readGitFileAtRef(gitRoot, baseline.baselineRef, relPkg);
     const curPkgRead = sandbox.fileExists(pkgJsonAbs) ? sandbox.readTextFile(pkgJsonAbs) : { content: null };
     if (prevPkgContent !== null && curPkgRead.content !== null && prevPkgContent !== curPkgRead.content) {
       const oldDeps = extractDeclaredDependencies(prevPkgContent);
       const newDeps = extractDeclaredDependencies(curPkgRead.content);
       if (oldDeps.ok && newDeps.ok) {
         diagnostics.push(
-          ...compareDependencyMaps(oldDeps.value, newDeps.value, 'manifest-range', pkgJsonAbs, baseline.mode, allowedDeps)
+          ...compareDependencyMaps(
+            oldDeps.value,
+            newDeps.value,
+            'manifest-range',
+            pkgJsonAbs,
+            absProjectRoot,
+            baseline.mode,
+            allowedDeps
+          )
         );
       }
     }
 
-    const relLock = path.relative(baseline.gitRoot, lockAbs).replace(/\\/g, '/');
-    const prevLockContent = readGitFileAtRef(baseline.gitRoot, baseline.baselineRef, relLock);
+    const relLock = path.relative(gitRoot, lockAbs).replace(/\\/g, '/');
+    const prevLockContent = readGitFileAtRef(gitRoot, baseline.baselineRef, relLock);
     const curLockRead = sandbox.fileExists(lockAbs) ? sandbox.readTextFile(lockAbs, true) : { content: null };
     if (prevLockContent !== null && curLockRead.content !== null && prevLockContent !== curLockRead.content) {
       const oldLock = extractLockfileTopLevelPackages(prevLockContent);
       const newLock = extractLockfileTopLevelPackages(curLockRead.content);
       if (oldLock.ok && newLock.ok) {
         diagnostics.push(
-          ...compareDependencyMaps(oldLock.value, newLock.value, 'lockfile-installed', lockAbs, baseline.mode, allowedDeps)
+          ...compareDependencyMaps(
+            oldLock.value,
+            newLock.value,
+            'lockfile-installed',
+            lockAbs,
+            absProjectRoot,
+            baseline.mode,
+            allowedDeps
+          )
         );
       }
     }
   }
 
-  // 3. Evaluate effective inherited TypeScript configuration weakening (AMEND-004)
+  // 3. Evaluate effective inherited TypeScript configuration weakening (VG-AUD-008 / OPTB-13)
   const tsconfigAbs = path.join(absProjectRoot, 'tsconfig.json');
-  if (sandbox.fileExists(tsconfigAbs) && !allowedRuleIds.has('VG-POL-003')) {
-    const currentFlags = extractEffectiveTsConfigFlagsFromContent(absProjectRoot, tsconfigAbs);
+  if (!allowedRuleIds.has('VG-POL-003')) {
+    const canonGitRoot = baseline.gitRoot ? canonicalizeExistingDir(baseline.gitRoot) : null;
+    const tsExtraRoots = canonGitRoot && canonGitRoot !== absProjectRoot ? [canonGitRoot] : [];
+    const hasCurrentTsconfig = sandbox.fileExists(tsconfigAbs);
+    const currentFlags = hasCurrentTsconfig
+      ? extractEffectiveTsConfigFlagsFromContent(absProjectRoot, tsconfigAbs, undefined, tsExtraRoots)
+      : null;
     let baselineFlags: Readonly<Record<string, boolean | string | undefined>> | null = null;
 
     if (baseline.mode === 'session-snapshot' && baseline.sessionSnapshot) {
-      baselineFlags = baseline.sessionSnapshot.effectiveTsConfigFlags;
-    } else if (baseline.gitRoot && baseline.baselineRef) {
-      const relTs = path.relative(baseline.gitRoot, tsconfigAbs).replace(/\\/g, '/');
-      const prevTsContent = readGitFileAtRef(baseline.gitRoot, baseline.baselineRef, relTs);
+      const snapFlags = baseline.sessionSnapshot.effectiveTsConfigFlags;
+      if (Object.keys(snapFlags).length > 0) baselineFlags = snapFlags;
+    } else if (canonGitRoot && baseline.baselineRef) {
+      const gitRoot = canonGitRoot;
+      const ref = baseline.baselineRef;
+      const relTs = path.relative(gitRoot, tsconfigAbs).replace(/\\/g, '/');
+      const prevTsContent = readGitFileAtRef(gitRoot, ref, relTs);
       if (prevTsContent !== null) {
-        baselineFlags = extractEffectiveTsConfigFlagsFromContent(absProjectRoot, tsconfigAbs, prevTsContent);
+        // VG-AUD-008: Resolve ALL extended tsconfig files (`extends`: tsconfig.base.json, etc.) at `baselineRef`!
+        const baselineReader = (absTarget: string): string | null => {
+          const relTarget = path.relative(gitRoot, absTarget).replace(/\\/g, '/');
+          if (!relTarget || relTarget.startsWith('..')) return null;
+          return readGitFileAtRef(gitRoot, ref, relTarget);
+        };
+        baselineFlags = extractEffectiveTsConfigFlagsFromContent(
+          absProjectRoot,
+          tsconfigAbs,
+          prevTsContent,
+          tsExtraRoots,
+          baselineReader
+        );
       }
     }
 
     if (baselineFlags) {
-      for (const flag of STRICT_FLAGS) {
-        if (baselineFlags[flag] === true && currentFlags[flag] === false) {
-          diagnostics.push({
-            diagnosticId: `VG-POL-003@${tsconfigAbs}:${flag}`,
-            channel: 'policy',
-            ruleId: 'VG-POL-003',
-            category: 'tsconfig_weakened',
-            severity: 'error',
-            filePath: tsconfigAbs,
-            line: 1,
-            column: 1,
-            summary: `Effective TypeScript compiler option \`${flag}\` was weakened (true -> false) relative to baseline.`,
-            detail: `Resolved compiler configuration disabled ${flag} compared to baseline.`,
-            baselineMode: baseline.mode,
-            exceptionKey: `tsconfig:${flag}`
-          });
+      if (!hasCurrentTsconfig) {
+        // VG-AUD-008 (P13): Deleting tsconfig.json weakens compiler strictness relative to baseline
+        diagnostics.push({
+          diagnosticId: `VG-POL-003@tsconfig.json:deleted`,
+          channel: 'policy',
+          ruleId: 'VG-POL-003',
+          category: 'tsconfig_weakened',
+          severity: 'error',
+          filePath: tsconfigAbs,
+          line: 1,
+          column: 1,
+          summary: 'Baseline tsconfig.json was deleted relative to baseline, weakening TypeScript configuration.',
+          detail: 'tsconfig.json existed in baseline and is absent in the working tree.',
+          baselineMode: baseline.mode,
+          exceptionKey: 'tsconfig:deleted'
+        });
+      } else if (currentFlags) {
+        for (const flag of STRICT_FLAGS) {
+          if (baselineFlags[flag] === true && currentFlags[flag] === false) {
+            diagnostics.push({
+              diagnosticId: `VG-POL-003@tsconfig.json:${flag}`,
+              channel: 'policy',
+              ruleId: 'VG-POL-003',
+              category: 'tsconfig_weakened',
+              severity: 'error',
+              filePath: tsconfigAbs,
+              line: 1,
+              column: 1,
+              summary: `Effective TypeScript compiler option \`${flag}\` was weakened (true -> false) relative to baseline.`,
+              detail: `Resolved compiler configuration disabled ${flag} compared to baseline.`,
+              baselineMode: baseline.mode,
+              exceptionKey: `tsconfig:${flag}`
+            });
+          }
         }
       }
     }

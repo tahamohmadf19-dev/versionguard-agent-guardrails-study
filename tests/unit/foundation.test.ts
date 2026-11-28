@@ -5,7 +5,7 @@ import { VERSIONGUARD_VERSION } from '../../src/index.js';
 
 describe('Phase 0 Foundation & Dependency Audit', () => {
   it('exposes the working package version', () => {
-    expect(VERSIONGUARD_VERSION).toBe('0.1.0-poc.0');
+    expect(VERSIONGUARD_VERSION).toBe('0.1.1-poc.0');
   });
 
   it('restricts production runtime dependencies strictly to typescript and semver (NFR-04 / AMEND-003)', () => {

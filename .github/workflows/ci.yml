@@ -1,10 +1,10 @@
-name: VersionGuard Research Verification CI
+name: VersionGuard Engineering Branch Verification CI
 
 on:
   push:
-    branches: [main]
+    branches: ['engineering/**']
   pull_request:
-    branches: [main]
+    branches: ['engineering/**']
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (Node ${{ matrix.node }} on ${{ matrix.os }})
+    name: Verify Engineering (Node ${{ matrix.node }} on ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -20,9 +20,9 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         node: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -33,7 +33,7 @@ jobs:
       - name: Install pinned offline fixture packages (script-disabled)
         run: node scripts/setup-fixtures.mjs
 
-      - name: Build frozen PoC engine
+      - name: Build engineering PoC engine (0.1.1-poc.0)
         run: npm run build
 
       - name: Typecheck
@@ -42,14 +42,18 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Run unit, integration, packaging, and security tests
+      - name: Run unit, integration, packaging, and security regression tests
         run: npm test
 
       - name: Audit runtime dependencies
         run: npm audit --omit=dev
 
-      - name: Verify frozen PoC engine and protocol SHA-256 manifest
-        run: node benchmarks/runner/run-benchmark.ts --freeze-only
+      - name: Verify engineering branch CLI version
+        shell: bash
+        run: |
+          VER="$(node bin/versionguard.js --version | tr -d '\r\n')"
+          echo "Verified engineering CLI version: $VER"
+          test "$VER" = "0.1.1-poc.0"
 
       - name: Run public privacy and link integrity audit
         run: node scripts/audit-public-archive.mjs --strict

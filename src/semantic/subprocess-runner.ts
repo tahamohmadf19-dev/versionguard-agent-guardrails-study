@@ -7,6 +7,11 @@ import { err, ok } from '../contracts/index.js';
  * Synchronous TypeScript compilation cannot be interrupted via AbortSignal.timeout inside
  * the same event loop thread; spawning a child process ensures deterministic SIGKILL termination.
  */
+export function mapSubprocessExitCode(code: number | null): number {
+  // VG-AUD-030: Map signal termination (code === null) to exit code 2 (runtime error), not 1 (API error)
+  return code ?? 2;
+}
+
 export async function runNodeScriptWithHardTimeout(
   scriptPath: string,
   args: readonly string[],
@@ -58,7 +63,7 @@ export async function runNodeScriptWithHardTimeout(
         );
         return;
       }
-      resolve(ok({ stdout, stderr, exitCode: code ?? 1 }));
+      resolve(ok({ stdout, stderr, exitCode: mapSubprocessExitCode(code) }));
     });
 
     if (stdinData !== undefined) {

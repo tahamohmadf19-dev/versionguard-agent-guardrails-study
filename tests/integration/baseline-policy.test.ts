@@ -122,7 +122,7 @@ describe('Structural Git Baseline & Anti-Bypass Policy Engine (AMEND-004)', () =
     gitRun(dir, ['add', '.']);
     gitRun(dir, ['commit', '-m', 'strict zod 4 baseline']);
 
-    // Simulate agent downgrading zod and weakening inherited strict flag via noImplicitAny: false
+    // Simulate agent downgrading zod and weakening inherited strict flag both in parent tsconfig.base.json AND child tsconfig.json
     fs.writeFileSync(
       path.join(dir, 'package.json'),
       JSON.stringify({ name: 'demo', version: '1.0.0', dependencies: { zod: '^3.24.4' } }, null, 2)
@@ -140,6 +140,10 @@ describe('Structural Git Baseline & Anti-Bypass Policy Engine (AMEND-004)', () =
       )
     );
     fs.writeFileSync(
+      path.join(dir, 'tsconfig.base.json'),
+      JSON.stringify({ compilerOptions: { strict: false } }, null, 2)
+    );
+    fs.writeFileSync(
       path.join(dir, 'tsconfig.json'),
       JSON.stringify({ extends: './tsconfig.base.json', compilerOptions: { noEmit: true, noImplicitAny: false } }, null, 2)
     );
@@ -149,6 +153,7 @@ describe('Structural Git Baseline & Anti-Bypass Policy Engine (AMEND-004)', () =
 
     const downgrades = diags.filter((d) => d.category === 'dependency_downgrade');
     expect(downgrades.length).toBe(2); // 1 manifest-range + 1 lockfile-installed
+    expect(diags.some((d) => d.ruleId === 'VG-POL-003' && d.summary.includes('strict'))).toBe(true);
     expect(diags.some((d) => d.ruleId === 'VG-POL-003' && d.summary.includes('noImplicitAny'))).toBe(true);
 
     // Exception allowlist suppresses approved dependency change

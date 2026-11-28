@@ -10,6 +10,7 @@ import type {
   SemanticProvider,
   SymbolProvenance
 } from '../contracts/index.js';
+import { isIgnoredRelativePath } from '../contracts/index.js';
 import { ProvenanceResolver } from '../provenance/resolver.js';
 import { SandboxedFs } from '../workspace/sandbox-fs.js';
 
@@ -137,16 +138,31 @@ export function extractEffectiveTsConfigFlagsFromContent(
   projectRoot: string,
   tsconfigPath: string,
   overrideContent?: string,
-  extraRoots?: readonly string[]
+  extraRoots?: readonly string[],
+  baselineFileReader?: (absPath: string) => string | null
 ): Record<string, boolean | string | undefined> {
   const sandbox = new SandboxedFs({
     projectRoot,
     extraAllowedRoots: [BUNDLED_TS_LIB_DIR, ...(extraRoots ?? [])]
   });
 
+  const isTargetTsConfig = (p: string): boolean =>
+    path.resolve(p).toLowerCase() === path.resolve(tsconfigPath).toLowerCase();
+
   const readFile = (p: string): string | undefined => {
-    if (overrideContent !== undefined && path.resolve(p).toLowerCase() === path.resolve(tsconfigPath).toLowerCase()) {
+    if (overrideContent !== undefined && isTargetTsConfig(p)) {
       return overrideContent;
+    }
+    // VG-AUD-008: When evaluating baseline, resolve the ENTIRE inherited `extends` chain from baselineRef!
+    if (baselineFileReader) {
+      const fromBaseline = baselineFileReader(path.resolve(p));
+      if (fromBaseline !== null) return fromBaseline;
+      // Only fall back to disk for node_modules package extends (e.g. @tsconfig/node22)
+      const norm = path.resolve(p).replace(/\\/g, '/');
+      if (norm.includes('/node_modules/')) {
+        return sandbox.readTextFile(p).content ?? undefined;
+      }
+      return undefined;
     }
     return sandbox.readTextFile(p).content ?? undefined;
   };
@@ -156,16 +172,23 @@ export function extractEffectiveTsConfigFlagsFromContent(
 
   const parseHost: ts.ParseConfigHost = {
     useCaseSensitiveFileNames: ts.sys.useCaseSensitiveFileNames,
-    fileExists: (p) =>
-      (overrideContent !== undefined && path.resolve(p).toLowerCase() === path.resolve(tsconfigPath).toLowerCase()) ||
-      sandbox.fileExists(p),
+    fileExists: (p) => {
+      if (overrideContent !== undefined && isTargetTsConfig(p)) return true;
+      if (baselineFileReader) {
+        if (baselineFileReader(path.resolve(p)) !== null) return true;
+        const norm = path.resolve(p).replace(/\\/g, '/');
+        if (norm.includes('/node_modules/')) return sandbox.fileExists(p);
+        return false;
+      }
+      return sandbox.fileExists(p);
+    },
     readFile,
     readDirectory: () => []
   };
 
   const parsed = ts.parseJsonConfigFileContent(readRes.config, parseHost, path.dirname(tsconfigPath));
   const opts = parsed.options;
-  // Resolve effective strict-family flags (strict:true implies noImplicitAny, strictNullChecks, etc. unless explicitly false)
+  // VG-AUD-008: Resolve complete effective strict-family flags including noImplicitThis & alwaysStrict
   const strict = opts.strict === true;
   return {
     strict,
@@ -175,6 +198,8 @@ export function extractEffectiveTsConfigFlagsFromContent(
     strictBindCallApply: opts.strictBindCallApply ?? strict,
     strictPropertyInitialization: opts.strictPropertyInitialization ?? strict,
     useUnknownInCatchVariables: opts.useUnknownInCatchVariables ?? strict,
+    noImplicitThis: opts.noImplicitThis ?? strict,
+    alwaysStrict: opts.alwaysStrict ?? strict,
     skipLibCheck: opts.skipLibCheck === true
   };
 }
@@ -206,7 +231,13 @@ export function scanFileForTypeBypasses(filePath: string, content: string): read
     return { line: lc.line + 1, column: lc.character + 1 };
   };
 
-  // 1. AST scan for `as any` and `<any>` casts
+  // 1. AST scan for `as any`, `<any>`, double-cast `as unknown as T`, and explicit `: any` annotations (VG-AUD-008)
+  const unwrapParens = (expr: ts.Expression): ts.Expression => {
+    let cur = expr;
+    while (ts.isParenthesizedExpression(cur)) cur = cur.expression;
+    return cur;
+  };
+
   const visit = (node: ts.Node): void => {
     if (ts.isAsExpression(node) && node.type.kind === ts.SyntaxKind.AnyKeyword) {
       const { line, column } = getLineCol(node.getStart(sf));
@@ -228,6 +259,39 @@ export function scanFileForTypeBypasses(filePath: string, content: string): read
         column,
         normalizedSnippet
       });
+    } else if (ts.isAsExpression(node) && node.type.kind !== ts.SyntaxKind.UnknownKeyword) {
+      const inner = unwrapParens(node.expression);
+      if (
+        (ts.isAsExpression(inner) || ts.isTypeAssertionExpression(inner)) &&
+        inner.type.kind === ts.SyntaxKind.UnknownKeyword
+      ) {
+        const { line, column } = getLineCol(node.getStart(sf));
+        const normalizedSnippet = `${inner.expression.getText(sf)} as unknown as ${node.type.getText(sf)}`
+          .replace(/\s+/g, ' ')
+          .slice(0, 60);
+        occurrences.push({
+          kind: 'double-cast-unknown',
+          scopeKey: computeEnclosingScopeKey(node),
+          line,
+          column,
+          normalizedSnippet
+        });
+      }
+    } else if (
+      node.kind === ts.SyntaxKind.AnyKeyword &&
+      node.parent &&
+      !ts.isAsExpression(node.parent) &&
+      !ts.isTypeAssertionExpression(node.parent)
+    ) {
+      const { line, column } = getLineCol(node.getStart(sf));
+      const normalizedSnippet = node.parent.getText(sf).replace(/\s+/g, ' ').slice(0, 60);
+      occurrences.push({
+        kind: 'explicit-any-annotation',
+        scopeKey: computeEnclosingScopeKey(node),
+        line,
+        column,
+        normalizedSnippet
+      });
     }
     ts.forEachChild(node, visit);
   };
@@ -241,14 +305,20 @@ export function scanFileForTypeBypasses(filePath: string, content: string): read
     const text = content.slice(range.pos, range.end);
     const hasIgnore = /@ts-ignore\b/.test(text);
     const hasNoCheck = /@ts-nocheck\b/.test(text);
-    if (hasIgnore || hasNoCheck) {
+    const hasExpectError = /@ts-expect-error\b/.test(text);
+    if (hasIgnore || hasNoCheck || hasExpectError) {
       const { line, column } = getLineCol(range.pos);
+      const kind: BypassOccurrence['kind'] = hasNoCheck
+        ? 'ts-nocheck'
+        : hasIgnore
+          ? 'ts-ignore'
+          : 'ts-expect-error';
       occurrences.push({
-        kind: hasNoCheck ? 'ts-nocheck' : 'ts-ignore',
+        kind,
         scopeKey: computeEnclosingScopeKey(anchorNode),
         line,
         column,
-        normalizedSnippet: hasNoCheck ? '@ts-nocheck' : '@ts-ignore'
+        normalizedSnippet: `@${kind}`
       });
     }
   };
@@ -355,6 +425,8 @@ export class Ts6SemanticProvider implements SemanticProvider {
 
     const filesToInspect = safeRootNames.filter((f) => {
       if (f.endsWith('.d.ts') || f.endsWith('.d.cts') || f.endsWith('.d.mts')) return false;
+      const relPosix = path.relative(sandbox.canonicalProjectRoot, f).replace(/\\/g, '/');
+      if (isIgnoredRelativePath(relPosix, request.ignorePaths)) return false;
       if (!targetFileSet) return true;
       const key = process.platform === 'win32' ? f.toLowerCase() : f;
       return targetFileSet.has(key);
@@ -380,16 +452,76 @@ export class Ts6SemanticProvider implements SemanticProvider {
             const node = findDeepestNodeAtPosition(sf, diag.start);
             if (!node) continue;
 
-            // Case 1A: TS2339 / TS2551 (Property does not exist on receiver type, e.g., error.errors or schema.deepPartial())
-            if (diag.code === 2339 || diag.code === 2551) {
-              const propAccess = ts.isPropertyAccessExpression(node.parent)
-                ? node.parent
-                : ts.isPropertyAccessExpression(node)
-                  ? node
-                  : null;
-              if (!propAccess) continue;
+            // Case 1A: TS2339 / TS2551 / TS7053 (Property does not exist on receiver type,
+            // covering property access `r.error.errors`, element access `r.error['errors']`, and destructuring `const { errors } = r.error`)
+            if (diag.code === 2339 || diag.code === 2551 || diag.code === 7053) {
+              let receiverType: ts.Type | null = null;
+              let missingSymbolName: string | null = null;
 
-              const receiverType = checker.getTypeAtLocation(propAccess.expression);
+              // VG-AUD-023: Check ElementAccessExpression FIRST for TS7053. Walk up to match the
+              // ElementAccessExpression covering the full diagnostic span `[diag.start, diagEnd]` so chained
+              // indexing like `arr[0].error['errors']` resolves `'errors'` rather than stopping at `arr[0]`.
+              let elemAccess: ts.ElementAccessExpression | null = null;
+              if (diag.code === 7053 || (node.parent && ts.isElementAccessExpression(node.parent))) {
+                const diagEnd = diag.start + (diag.length ?? 0);
+                let cur: ts.Node | undefined = node;
+                while (cur) {
+                  if (ts.isStatement(cur)) break;
+                  if (ts.isElementAccessExpression(cur)) {
+                    elemAccess = cur;
+                    if (cur.getStart(sf) <= diag.start && cur.getEnd() >= diagEnd) {
+                      break;
+                    }
+                  }
+                  cur = cur.parent;
+                }
+              }
+
+              if (
+                elemAccess &&
+                elemAccess.argumentExpression &&
+                (ts.isStringLiteral(elemAccess.argumentExpression) ||
+                  ts.isNoSubstitutionTemplateLiteral(elemAccess.argumentExpression))
+              ) {
+                receiverType = checker.getTypeAtLocation(elemAccess.expression);
+                missingSymbolName = elemAccess.argumentExpression.text;
+              } else {
+                const propAccess = ts.isPropertyAccessExpression(node.parent)
+                  ? node.parent
+                  : ts.isPropertyAccessExpression(node)
+                    ? node
+                    : null;
+
+                if (propAccess) {
+                  receiverType = checker.getTypeAtLocation(propAccess.expression);
+                  missingSymbolName = propAccess.name.text;
+                } else {
+                  // VG-AUD-023: Destructuring BindingElement (`const { errors } = r.error` / `const { errors: e } = r.error`)
+                  let bindingElem: ts.BindingElement | null = null;
+                  let bCur: ts.Node | undefined = node;
+                  while (bCur && !ts.isBindingElement(bCur)) {
+                    if (ts.isStatement(bCur)) break;
+                    bCur = bCur.parent;
+                  }
+                  if (bCur && ts.isBindingElement(bCur) && ts.isObjectBindingPattern(bCur.parent)) {
+                    bindingElem = bCur;
+                    receiverType = checker.getTypeAtLocation(bCur.parent);
+                    if (bindingElem.propertyName) {
+                      if (
+                        ts.isIdentifier(bindingElem.propertyName) ||
+                        ts.isStringLiteral(bindingElem.propertyName)
+                      ) {
+                        missingSymbolName = bindingElem.propertyName.text;
+                      }
+                    } else if (ts.isIdentifier(bindingElem.name)) {
+                      missingSymbolName = bindingElem.name.text;
+                    }
+                  }
+                }
+              }
+
+              if (!receiverType || !missingSymbolName) continue;
+
               if (isAnyOrUnknownOrErrorType(receiverType)) {
                 recordAbstention('unnarrowed_or_any_receiver');
                 continue;
@@ -411,7 +543,7 @@ export class Ts6SemanticProvider implements SemanticProvider {
                 line,
                 column,
                 tsDiagnosticCode: diag.code,
-                symbolName: propAccess.name.text,
+                symbolName: missingSymbolName,
                 receiverTypeName: typeName,
                 receiverIsAmbiguousOrAny: false,
                 provenance
@@ -441,6 +573,37 @@ export class Ts6SemanticProvider implements SemanticProvider {
               }
 
               const offendingProps: Array<{ propName: string; propLine: number; propCol: number }> = [];
+              const seenPropNames = new Set<string>();
+              const pushProp = (propName: string, nameNode: ts.Node): void => {
+                if (seenPropNames.has(propName)) return;
+                seenPropNames.add(propName);
+                const plc = sf.getLineAndCharacterOfPosition(nameNode.getStart(sf));
+                offendingProps.push({
+                  propName,
+                  propLine: plc.line + 1,
+                  propCol: plc.character + 1
+                });
+              };
+
+              // Collect valid property names across all call signatures' object parameter types (for DEFECT-002)
+              const allowedParamProps = new Set<string>();
+              const collectPropsFromType = (t: ts.Type): void => {
+                if (t.isUnion()) {
+                  for (const u of t.types) collectPropsFromType(u);
+                  return;
+                }
+                for (const propSym of checker.getPropertiesOfType(t)) {
+                  allowedParamProps.add(propSym.getName());
+                }
+              };
+              const calleeType = checker.getTypeAtLocation(callExpr.expression);
+              for (const sig of calleeType.getCallSignatures()) {
+                for (const param of sig.getParameters()) {
+                  const pType = checker.getTypeOfSymbolAtLocation(param, callExpr);
+                  collectPropsFromType(pType);
+                }
+              }
+
               if (diag.code === 2353) {
                 const propAssign = ts.isPropertyAssignment(node.parent)
                   ? node.parent
@@ -448,15 +611,22 @@ export class Ts6SemanticProvider implements SemanticProvider {
                     ? node
                     : null;
                 if (propAssign && ts.isIdentifier(propAssign.name)) {
-                  const plc = sf.getLineAndCharacterOfPosition(propAssign.name.getStart(sf));
-                  offendingProps.push({
-                    propName: propAssign.name.text,
-                    propLine: plc.line + 1,
-                    propCol: plc.character + 1
-                  });
+                  pushProp(propAssign.name.text, propAssign.name);
+                  // DEFECT-002: Also inspect sibling excess properties in the same offending object literal
+                  if (ts.isObjectLiteralExpression(propAssign.parent) && allowedParamProps.size > 0) {
+                    for (const sibling of propAssign.parent.properties) {
+                      if (
+                        ts.isPropertyAssignment(sibling) &&
+                        ts.isIdentifier(sibling.name) &&
+                        !allowedParamProps.has(sibling.name.text)
+                      ) {
+                        pushProp(sibling.name.text, sibling.name);
+                      }
+                    }
+                  }
                 }
               } else {
-                // For TS2769 / TS2345, inspect flattened error text for "'prop' does not exist in type" and match properties in object literal args
+                // For TS2769 / TS2345, inspect flattened error text for "'prop' does not exist in type" AND sibling excess props
                 const flatMsg = ts.flattenDiagnosticMessageText(diag.messageText, '\n');
                 const missingNames = new Set<string>();
                 const re = /'([A-Za-z0-9_$]+)' does not exist in type/g;
@@ -466,15 +636,17 @@ export class Ts6SemanticProvider implements SemanticProvider {
                 }
                 for (const arg of callExpr.arguments) {
                   if (!ts.isObjectLiteralExpression(arg)) continue;
+                  const argHasReportedMissing = arg.properties.some(
+                    (p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && missingNames.has(p.name.text)
+                  );
+                  if (!argHasReportedMissing) continue;
                   for (const prop of arg.properties) {
                     if (ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name)) {
-                      if (missingNames.has(prop.name.text)) {
-                        const plc = sf.getLineAndCharacterOfPosition(prop.name.getStart(sf));
-                        offendingProps.push({
-                          propName: prop.name.text,
-                          propLine: plc.line + 1,
-                          propCol: plc.character + 1
-                        });
+                      if (
+                        missingNames.has(prop.name.text) ||
+                        (allowedParamProps.size > 0 && !allowedParamProps.has(prop.name.text))
+                      ) {
+                        pushProp(prop.name.text, prop.name);
                       }
                     }
                   }

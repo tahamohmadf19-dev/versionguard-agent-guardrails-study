@@ -1,10 +1,16 @@
+import path from 'node:path';
 import semver from 'semver';
 import type {
   CompatibilityDiagnostic,
   CompatibilityRule,
   SemanticIssueEvent
 } from '../contracts/index.js';
-import { sanitizeIdentifierForAgent, validateCompatibilityRule } from '../contracts/index.js';
+import {
+  sanitizeIdentifierForAgent,
+  sanitizePackageNameForAgent,
+  sanitizeVersionForAgent,
+  validateCompatibilityRule
+} from '../contracts/index.js';
 import { ZOD_COMPATIBILITY_RULES } from './zod-pack.js';
 
 function matchesAlternation(pattern: string, actual: string | null | undefined): boolean {
@@ -42,7 +48,8 @@ export class CompatibilityRuleEngine {
 
   evaluate(
     events: readonly SemanticIssueEvent[],
-    allowedRuleIds?: readonly string[]
+    allowedRuleIds?: readonly string[],
+    projectRoot?: string
   ): {
     diagnostics: CompatibilityDiagnostic[];
     unmatchedEventsCount: number;
@@ -50,6 +57,12 @@ export class CompatibilityRuleEngine {
     const allowedSet = new Set(allowedRuleIds ?? []);
     const diagnostics: CompatibilityDiagnostic[] = [];
     let unmatchedEventsCount = 0;
+
+    const portablePathForId = (filePath: string): string => {
+      if (!projectRoot) return filePath.replace(/\\/g, '/');
+      const rel = path.relative(projectRoot, filePath).replace(/\\/g, '/');
+      return rel.length > 0 && !rel.startsWith('..') ? rel : path.basename(filePath);
+    };
 
     for (const ev of events) {
       // AMEND-006: Never fire reviewed compatibility diagnostics without verified provenance
@@ -79,7 +92,7 @@ export class CompatibilityRuleEngine {
       if (matchedRule) {
         if (allowedSet.has(matchedRule.ruleId)) continue;
         diagnostics.push({
-          diagnosticId: `${matchedRule.ruleId}@${ev.filePath}:${ev.line}:${ev.column}`,
+          diagnosticId: `${matchedRule.ruleId}@${portablePathForId(ev.filePath)}:${ev.line}:${ev.column}`,
           channel: 'compatibility',
           ruleId: matchedRule.ruleId,
           category: matchedRule.category,
@@ -100,11 +113,11 @@ export class CompatibilityRuleEngine {
       // Structured fallback ONLY for verified TypeScript @deprecated symbols (TS6385/TS6387)
       // NEVER infer a removed-API diagnostic from an unreviewed TS2339 typo (AMEND-006)
       if (ev.kind === 'deprecated_symbol' && !allowedSet.has('VG-COMPAT-DEP')) {
-        const pkg = sanitizeIdentifierForAgent(ev.provenance.runtimePackage);
-        const ver = sanitizeIdentifierForAgent(installedVer, 'unknown');
+        const pkg = sanitizePackageNameForAgent(ev.provenance.runtimePackage, 'unknown');
+        const ver = sanitizeVersionForAgent(installedVer, 'unknown');
         const sym = sanitizeIdentifierForAgent(ev.symbolName);
         diagnostics.push({
-          diagnosticId: `VG-COMPAT-DEP@${ev.filePath}:${ev.line}:${ev.column}`,
+          diagnosticId: `VG-COMPAT-DEP@${portablePathForId(ev.filePath)}:${ev.line}:${ev.column}`,
           channel: 'compatibility',
           ruleId: 'VG-COMPAT-DEP',
           category: 'deprecated_supported',

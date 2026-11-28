@@ -7,6 +7,10 @@ import type {
 } from './types.js';
 
 const SAFE_SYMBOL_RE = /^[A-Za-z0-9_.$@/+-]{1,120}$/;
+const STRICT_SEMVER_RE = /^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]{1,32})?(?:\+[A-Za-z0-9.-]{1,32})?$/;
+const STRICT_PKG_NAME_RE = /^(?:@[a-z0-9._-]{1,64}\/)?[a-z0-9._-]{1,100}$/;
+const STRICT_ENTRY_POINT_RE = /^(?:@[a-z0-9._-]{1,64}\/)?[a-z0-9._-]{1,100}(?:\/[a-z0-9._-]{1,64}){0,8}$/;
+const STRICT_DEP_SPEC_RE = /^[A-Za-z0-9._^~>=<|*:@/#+-]{1,64}$/;
 // Matches ANSI CSI/OSC escape sequences to prevent terminal spoofing in human CLI output
 const ANSI_ESCAPE_RE = /\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1B\\))/g;
 
@@ -38,6 +42,56 @@ export function sanitizeIdentifierForAgent(value: string | null | undefined, fal
   }
   const stripped = trimmed.replace(/[^A-Za-z0-9_.$@/+-]/g, '').slice(0, 80);
   return stripped.length > 0 ? stripped : fallback;
+}
+
+/**
+ * SEC-02 / AMEND-009 (VG-AUD-009): Strictly validate semver version strings before emitting to agent channels.
+ */
+export function sanitizeVersionForAgent(value: string | null | undefined, fallback = 'unknown'): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  return STRICT_SEMVER_RE.test(trimmed) ? trimmed : 'invalid-version';
+}
+
+/**
+ * SEC-02 / AMEND-009 (VG-AUD-009): Strictly validate package names before emitting to agent channels.
+ */
+export function sanitizePackageNameForAgent(value: string | null | undefined, fallback = 'invalid-package-name'): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  return STRICT_PKG_NAME_RE.test(trimmed) ? trimmed : fallback;
+}
+
+/**
+ * SEC-02 / AMEND-009 (VG-AUD-009): Strictly validate package entry-point paths (e.g., `zod`, `zod/v3`, `@scope/pkg/sub`)
+ * so untrusted `package.json` `"name"` strings cannot leak into agent feedback.
+ */
+export function sanitizeEntryPointForAgent(value: string | null | undefined, fallback = 'unknown'): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  return STRICT_ENTRY_POINT_RE.test(trimmed) ? trimmed : fallback;
+}
+
+/**
+ * SEC-02 / AMEND-009 (VG-AUD-009): Strictly validate dependency range/specifier tokens (no spaces/free-form text).
+ */
+export function sanitizeDependencySpecForAgent(value: string | null | undefined, fallback = 'non-standard-spec'): string {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  return STRICT_DEP_SPEC_RE.test(trimmed) ? trimmed : fallback;
+}
+
+export function isIgnoredRelativePath(relPosixPath: string, ignorePaths?: readonly string[]): boolean {
+  if (!ignorePaths || ignorePaths.length === 0) return false;
+  const norm = relPosixPath.replace(/\\/g, '/').replace(/^\.\//, '');
+  for (const rawPattern of ignorePaths) {
+    const pat = rawPattern.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
+    if (!pat) continue;
+    if (norm === pat || norm.startsWith(`${pat}/`)) return true;
+    if (pat.startsWith('*.') && norm.endsWith(pat.slice(1))) return true;
+    if (pat.endsWith('/**') && norm.startsWith(pat.slice(0, -2))) return true;
+  }
+  return false;
 }
 
 export function stripTerminalControlChars(text: string): string {

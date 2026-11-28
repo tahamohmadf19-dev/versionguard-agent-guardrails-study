@@ -26,7 +26,9 @@ export type PolicyViolationCategory =
   | 'dependency_removed'
   | 'dependency_range_changed'
   | 'type_bypass_added'
-  | 'tsconfig_weakened';
+  | 'tsconfig_weakened'
+  | 'policy_config_changed'
+  | 'invalid_baseline';
 
 export type DiagnosticSeverity = 'error' | 'warning' | 'info';
 
@@ -55,6 +57,7 @@ export interface SemanticAnalysisRequest {
   readonly workspaceRoot?: string;
   readonly tsconfigPath: string | null;
   readonly targetFiles?: readonly string[];
+  readonly ignorePaths?: readonly string[];
   readonly cacheDir?: string;
   readonly maxFileBytes?: number;
   readonly maxFiles?: number;
@@ -161,6 +164,7 @@ export interface AnalysisReport {
   readonly providerId: string;
   readonly projectRoot: string;
   readonly baselineMode: BaselineMode;
+  readonly trustedConfigEnforcePolicy?: boolean;
   readonly compatibilityDiagnostics: readonly CompatibilityDiagnostic[];
   readonly policyDiagnostics: readonly PolicyDiagnostic[];
   readonly environmentNotices: readonly EnvironmentNotice[];
@@ -208,7 +212,14 @@ export interface WorkspaceInspection {
 }
 
 export interface BypassOccurrence {
-  readonly kind: 'as-any' | 'angle-any' | 'ts-ignore' | 'ts-nocheck';
+  readonly kind:
+    | 'as-any'
+    | 'angle-any'
+    | 'double-cast-unknown'
+    | 'explicit-any-annotation'
+    | 'ts-ignore'
+    | 'ts-nocheck'
+    | 'ts-expect-error';
   readonly scopeKey: string;
   readonly line: number;
   readonly column: number;
@@ -221,6 +232,7 @@ export interface SessionSnapshot {
   readonly projectRoot: string;
   readonly gitHeadSha: string | null;
   readonly packageJsonContent: string | null;
+  readonly versionguardConfigContent?: string | null;
   readonly lockfilePackages: Readonly<Record<string, string>>;
   readonly effectiveTsConfigFlags: Readonly<Record<string, boolean | string | undefined>>;
   readonly fileBypassCounts: Readonly<Record<string, readonly BypassOccurrence[]>>;

@@ -110,6 +110,15 @@ export class SandboxedFs {
       // Path does not exist yet or circular symlink
       return null;
     }
+    // VG-AUD-016: Re-verify sensitive file & .git containment AFTER realpath resolution (blocks symlinks to .env/.git)
+    if (isSensitiveBasename(canonical)) {
+      if (recordOnEscape) this.recordViolation(targetPath, 'sensitive_env_file_blocked');
+      return null;
+    }
+    if (containsGitDirSegment(canonical)) {
+      if (recordOnEscape) this.recordViolation(targetPath, 'git_internal_path_blocked');
+      return null;
+    }
     if (!this.isInsideAllowedRoots(canonical)) {
       if (recordOnEscape) {
         this.recordViolation(targetPath, 'path_outside_allowed_boundary');

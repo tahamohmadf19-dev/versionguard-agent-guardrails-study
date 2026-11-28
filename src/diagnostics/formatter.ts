@@ -4,19 +4,38 @@ import type {
   CompatibilityDiagnostic,
   PolicyDiagnostic
 } from '../contracts/index.js';
-import { sanitizeIdentifierForAgent, stripTerminalControlChars } from '../contracts/index.js';
+import {
+  sanitizeEntryPointForAgent,
+  sanitizeIdentifierForAgent,
+  sanitizePackageNameForAgent,
+  sanitizeVersionForAgent,
+  stripTerminalControlChars
+} from '../contracts/index.js';
 
 export function deduplicateCompatibilityDiagnostics(
   items: readonly CompatibilityDiagnostic[]
 ): CompatibilityDiagnostic[] {
   const seen = new Set<string>();
-  const out: CompatibilityDiagnostic[] = [];
+  const specificSites = new Set<string>();
+  const unique: CompatibilityDiagnostic[] = [];
+
   for (const d of items) {
     const key = `${d.ruleId}|${d.filePath}|${d.line}|${d.column}|${d.symbolName}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    out.push(d);
+    unique.push(d);
+    if (d.ruleId !== 'VG-COMPAT-DEP') {
+      specificSites.add(`${d.filePath}|${d.line}|${d.column}|${d.symbolName}`);
+    }
   }
+
+  // DEFECT-001: Suppress generic fallback VG-COMPAT-DEP when a reviewed pack rule covers the same site & symbol
+  const out = unique.filter((d) => {
+    if (d.ruleId !== 'VG-COMPAT-DEP') return true;
+    const siteKey = `${d.filePath}|${d.line}|${d.column}|${d.symbolName}`;
+    return !specificSites.has(siteKey);
+  });
+
   out.sort(
     (a, b) =>
       a.filePath.localeCompare(b.filePath) ||
@@ -49,6 +68,28 @@ export function deduplicatePolicyDiagnostics(items: readonly PolicyDiagnostic[])
 function relDisplayPath(projectRoot: string, filePath: string): string {
   const rel = path.relative(projectRoot, filePath).replace(/\\/g, '/');
   return stripTerminalControlChars(rel.length > 0 ? rel : path.basename(filePath));
+}
+
+function formatSafePolicySummaryForAgent(p: PolicyDiagnostic): string {
+  // VG-AUD-009 / SEC-02: Emit strictly structured trusted templates to agent channel (zero raw untrusted strings)
+  switch (p.category) {
+    case 'dependency_downgrade':
+      return 'Dependency downgrade detected relative to baseline. Restore baseline version and fix code compatibility.';
+    case 'dependency_added':
+      return 'Unapproved dependency addition detected relative to baseline.';
+    case 'dependency_removed':
+      return 'Dependency removal detected relative to baseline.';
+    case 'dependency_range_changed':
+      return 'Dependency version specifier changed relative to baseline.';
+    case 'type_bypass_added':
+      return 'Newly introduced type-safety bypass detected relative to baseline.';
+    case 'tsconfig_weakened':
+      return 'Effective TypeScript compiler strictness was weakened relative to baseline.';
+    case 'policy_config_changed':
+      return 'Policy configuration versionguard.config.json was modified relative to baseline.';
+    case 'invalid_baseline':
+      return 'Invalid baseline reference prevented policy verification.';
+  }
 }
 
 export function formatHumanReport(report: AnalysisReport, useColor: boolean): string {
@@ -111,8 +152,8 @@ export function formatHumanReport(report: AnalysisReport, useColor: boolean): st
 }
 
 /**
- * AMEND-009 & NFR-05: Generates bounded, structured, trusted-template agent feedback.
- * NEVER passes raw dependency JSDoc, README, or free-form package metadata.
+ * AMEND-009 & NFR-05 & VG-AUD-009: Generates bounded, structured, trusted-template agent feedback.
+ * NEVER passes raw dependency JSDoc, README, untrusted package.json keys, or unvalidated version strings.
  */
 export function formatBoundedAgentFeedback(report: AnalysisReport, maxChars = 1200): string {
   const totalCompat = report.compatibilityDiagnostics.length;
@@ -126,10 +167,10 @@ export function formatBoundedAgentFeedback(report: AnalysisReport, maxChars = 12
   for (const d of report.compatibilityDiagnostics) {
     if (emitted >= maxItems) break;
     const rel = sanitizeIdentifierForAgent(relDisplayPath(report.projectRoot, d.filePath), 'file');
-    const pkg = sanitizeIdentifierForAgent(d.provenance.runtimePackage);
-    const ver = sanitizeIdentifierForAgent(d.provenance.installedVersion);
+    const pkg = sanitizePackageNameForAgent(d.provenance.runtimePackage, 'unknown');
+    const ver = sanitizeVersionForAgent(d.provenance.installedVersion, 'unknown');
     const gen = sanitizeIdentifierForAgent(d.provenance.apiGeneration);
-    const entry = sanitizeIdentifierForAgent(d.provenance.resolvedEntryPoint);
+    const entry = sanitizeEntryPointForAgent(d.provenance.resolvedEntryPoint, 'unknown');
     const fixPart = d.recommendedReplacement ? ` Fix: ${d.recommendedReplacement}` : '';
     const evPart = d.officialEvidenceUrl ? ` (${d.officialEvidenceUrl})` : '';
     lines.push(`- ${d.ruleId} [${d.category}] ${rel}:${d.line} (${pkg}@${ver} via ${entry}, gen=${gen}): ${d.summary}${fixPart}${evPart}`);
@@ -139,7 +180,7 @@ export function formatBoundedAgentFeedback(report: AnalysisReport, maxChars = 12
   for (const p of report.policyDiagnostics) {
     if (emitted >= maxItems) break;
     const rel = sanitizeIdentifierForAgent(relDisplayPath(report.projectRoot, p.filePath), 'file');
-    lines.push(`- ${p.ruleId} [policy:${p.category}] ${rel}:${p.line}: ${p.summary}`);
+    lines.push(`- ${p.ruleId} [policy:${p.category}] ${rel}:${p.line}: ${formatSafePolicySummaryForAgent(p)}`);
     emitted += 1;
   }
 

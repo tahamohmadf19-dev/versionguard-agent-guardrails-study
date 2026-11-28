@@ -5,7 +5,8 @@ import type {
   BaselineMode,
   BypassOccurrence,
   Result,
-  SessionSnapshot
+  SessionSnapshot,
+  VersionGuardError
 } from '../contracts/index.js';
 import { err, ok } from '../contracts/index.js';
 import {
@@ -28,19 +29,57 @@ export interface GitBaselineContext {
   readonly baselineRef: string | null;
   readonly changedFiles: readonly ChangedFileRecord[];
   readonly sessionSnapshot: SessionSnapshot | null;
+  readonly baselineError?: VersionGuardError;
 }
 
 const SNAPSHOT_REL_PATH = path.join('.versionguard', 'baseline.json');
 
 /**
- * AMEND-004: Safe git execution using execFileSync (shell: false), disabling fsmonitor,
- * external diff drivers (--no-ext-diff), and textconv filters (--no-textconv).
+ * VG-AUD-024 (DEFECT-009): Canonicalize directory path using realpathSync.native so Windows
+ * DOS 8.3 short paths match Git's canonical `--show-toplevel` path.
+ */
+export function canonicalizeExistingDir(dirPath: string): string {
+  const resolved = path.resolve(dirPath);
+  try {
+    return fs.realpathSync.native(resolved);
+  } catch {
+    return resolved;
+  }
+}
+
+/**
+ * SEC-03 / VG-AUD-005: Reject git option injection and malformed ref expressions before invoking git.
+ */
+export function isSafeGitRefSyntax(ref: string): boolean {
+  const trimmed = ref.trim();
+  if (trimmed.length === 0 || trimmed.length > 256) return false;
+  if (trimmed.startsWith('-')) return false;
+  if (/[\0\r\n\t ]/.test(trimmed)) return false;
+  if (trimmed.includes('..') || trimmed.includes('@{') || trimmed.includes('\\')) return false;
+  return /^[A-Za-z0-9._/~^@+-]+$/.test(trimmed);
+}
+
+/**
+ * AMEND-004 & SEC-03: Safe git execution using execFileSync (shell: false), disabling fsmonitor,
+ * external diff drivers, textconv filters, and local clean/smudge filters.
  */
 export function execSafeGit(cwd: string, args: readonly string[]): Result<string> {
   try {
     const out = execFileSync(
       'git',
-      ['-c', 'core.fsmonitor=false', '-c', 'diff.external=', ...args],
+      [
+        '-c',
+        'core.fsmonitor=false',
+        '-c',
+        'diff.external=',
+        '-c',
+        'core.quotepath=false',
+        '-c',
+        'filter.lfs.smudge=',
+        '-c',
+        'filter.lfs.clean=',
+        ...args
+      ],
       {
         cwd,
         encoding: 'utf8',
@@ -58,9 +97,11 @@ export function execSafeGit(cwd: string, args: readonly string[]): Result<string
 }
 
 export function readGitFileAtRef(gitRoot: string, ref: string, repoRelPosixPath: string): string | null {
-  if (repoRelPosixPath.includes('\0') || ref.includes('\0')) return null;
-  // Use `--` / explicit object syntax; --no-textconv avoids running repo-defined textconv filters
-  const res = execSafeGit(gitRoot, ['show', '--no-textconv', `${ref}:${repoRelPosixPath}`]);
+  if (!isSafeGitRefSyntax(ref)) return null;
+  if (repoRelPosixPath.includes('\0') || repoRelPosixPath.startsWith('-')) return null;
+  const cleanRel = repoRelPosixPath.replace(/\\/g, '/').replace(/^\.\//, '');
+  if (!cleanRel || cleanRel.startsWith('/') || cleanRel.split('/').includes('..')) return null;
+  const res = execSafeGit(gitRoot, ['show', '--no-textconv', `${ref}:${cleanRel}`]);
   return res.ok ? res.value : null;
 }
 
@@ -98,11 +139,99 @@ function parseNameStatusZ(raw: string): ChangedFileRecord[] {
   return records;
 }
 
+function computeLineSimilarity(a: string, b: string): number {
+  if (a === b) return 1;
+  const linesA = a
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const linesB = b
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (linesA.length === 0 || linesB.length === 0) return 0;
+  const countsA = new Map<string, number>();
+  for (const l of linesA) countsA.set(l, (countsA.get(l) ?? 0) + 1);
+  let shared = 0;
+  for (const l of linesB) {
+    const rem = countsA.get(l) ?? 0;
+    if (rem > 0) {
+      shared += 1;
+      countsA.set(l, rem - 1);
+    }
+  }
+  return (2 * shared) / (linesA.length + linesB.length);
+}
+
+/**
+ * VG-AUD-010: Pair unstaged deleted tracked files with newly created untracked files when
+ * content similarity >= 50% (matching Git's rename heuristic without modifying the Git index).
+ */
+function pairUnstagedRenames(
+  gitRoot: string,
+  targetRef: string,
+  records: ChangedFileRecord[],
+  sandbox: SandboxedFs
+): ChangedFileRecord[] {
+  const deleted = records.filter((r) => r.status === 'deleted' && r.previousPath);
+  const untracked = records.filter((r) => r.status === 'untracked');
+  if (deleted.length === 0 || untracked.length === 0) return records;
+
+  const matchedDeleted = new Set<string>();
+  const matchedUntracked = new Set<string>();
+  const pairedRenames: ChangedFileRecord[] = [];
+
+  for (const u of untracked) {
+    const uAbs = path.resolve(gitRoot, u.currentPath);
+    const uExt = path.extname(u.currentPath).toLowerCase();
+    const uRead = sandbox.readTextFile(uAbs);
+    if (uRead.content === null) continue;
+
+    let bestDel: ChangedFileRecord | null = null;
+    let bestScore = 0;
+    for (const d of deleted) {
+      if (!d.previousPath || matchedDeleted.has(d.previousPath)) continue;
+      if (path.extname(d.previousPath).toLowerCase() !== uExt) continue;
+      const oldContent = readGitFileAtRef(gitRoot, targetRef, d.previousPath);
+      if (oldContent === null) continue;
+      const score = computeLineSimilarity(oldContent, uRead.content);
+      if (score >= 0.5 && score > bestScore) {
+        bestScore = score;
+        bestDel = d;
+      }
+    }
+
+    if (bestDel && bestDel.previousPath) {
+      matchedDeleted.add(bestDel.previousPath);
+      matchedUntracked.add(u.currentPath);
+      pairedRenames.push({
+        status: 'renamed',
+        currentPath: u.currentPath,
+        previousPath: bestDel.previousPath
+      });
+    }
+  }
+
+  if (pairedRenames.length === 0) return records;
+
+  const out: ChangedFileRecord[] = [];
+  for (const r of records) {
+    if (r.status === 'deleted' && r.previousPath && matchedDeleted.has(r.previousPath)) continue;
+    if (r.status === 'untracked' && matchedUntracked.has(r.currentPath)) continue;
+    out.push(r);
+  }
+  out.push(...pairedRenames);
+  return out;
+}
+
 export function loadSessionSnapshot(projectRoot: string): SessionSnapshot | null {
-  const snapPath = path.join(projectRoot, SNAPSHOT_REL_PATH);
-  if (!fs.existsSync(snapPath)) return null;
+  const absRoot = canonicalizeExistingDir(projectRoot);
+  const sandbox = new SandboxedFs({ projectRoot: absRoot });
+  const snapPath = path.join(absRoot, SNAPSHOT_REL_PATH);
+  const read = sandbox.readTextFile(snapPath);
+  if (read.content === null) return null;
   try {
-    const raw = JSON.parse(fs.readFileSync(snapPath, 'utf8')) as SessionSnapshot;
+    const raw = JSON.parse(read.content) as SessionSnapshot;
     if (raw.schemaVersion === '1.0.0') return raw;
     return null;
   } catch {
@@ -111,7 +240,7 @@ export function loadSessionSnapshot(projectRoot: string): SessionSnapshot | null
 }
 
 export function saveSessionSnapshot(projectRoot: string): Result<string> {
-  const absRoot = path.resolve(projectRoot);
+  const absRoot = canonicalizeExistingDir(projectRoot);
   const sandbox = new SandboxedFs({ projectRoot: absRoot });
 
   let headSha: string | null = null;
@@ -131,10 +260,19 @@ export function saveSessionSnapshot(projectRoot: string): Result<string> {
     }
   }
 
+  const topForSnap = execSafeGit(absRoot, ['rev-parse', '--show-toplevel']);
+  const snapGitRoot = topForSnap.ok ? canonicalizeExistingDir(topForSnap.value.trim()) : null;
+  const snapExtraRoots = snapGitRoot && snapGitRoot !== absRoot ? [snapGitRoot] : [];
+
   const tsconfigPath = path.join(absRoot, 'tsconfig.json');
   const effectiveTsConfigFlags = sandbox.fileExists(tsconfigPath)
-    ? extractEffectiveTsConfigFlagsFromContent(absRoot, tsconfigPath)
+    ? extractEffectiveTsConfigFlagsFromContent(absRoot, tsconfigPath, undefined, snapExtraRoots)
     : {};
+
+  const vgConfigPath = path.join(absRoot, 'versionguard.config.json');
+  const versionguardConfigContent = sandbox.fileExists(vgConfigPath)
+    ? sandbox.readTextFile(vgConfigPath).content
+    : null;
 
   const excludeDirs = new Set(['node_modules', 'dist', 'build', '.git', '.next', 'coverage', '.versionguard']);
   const listed = sandbox.listFilesRecursive(absRoot, ['.ts', '.tsx', '.mts', '.cts'], excludeDirs, 5000);
@@ -156,6 +294,7 @@ export function saveSessionSnapshot(projectRoot: string): Result<string> {
     projectRoot: sandbox.canonicalProjectRoot,
     gitHeadSha: headSha,
     packageJsonContent,
+    versionguardConfigContent,
     lockfilePackages,
     effectiveTsConfigFlags,
     fileBypassCounts
@@ -170,7 +309,8 @@ export function saveSessionSnapshot(projectRoot: string): Result<string> {
 }
 
 export function clearSessionSnapshot(projectRoot: string): boolean {
-  const snapPath = path.join(path.resolve(projectRoot), SNAPSHOT_REL_PATH);
+  const absRoot = canonicalizeExistingDir(projectRoot);
+  const snapPath = path.join(absRoot, SNAPSHOT_REL_PATH);
   if (!fs.existsSync(snapPath)) return false;
   fs.unlinkSync(snapPath);
   return true;
@@ -180,27 +320,64 @@ export function collectGitBaselineContext(
   projectRoot: string,
   requestedBaseline?: string
 ): GitBaselineContext {
-  const absRoot = path.resolve(projectRoot);
+  const absRoot = canonicalizeExistingDir(projectRoot);
   const savedSnap = loadSessionSnapshot(absRoot);
 
-  // Explicit session snapshot or auto-detected snapshot when no explicit git ref was forced
-  if (requestedBaseline === 'snapshot' || (!requestedBaseline && savedSnap)) {
+  // VG-AUD-004: Explicit `--baseline snapshot` requires an existing snapshot; never auto-prefer
+  // an agent-writable `.versionguard/baseline.json` over Git HEAD in a Git repository.
+  if (requestedBaseline === 'snapshot') {
     const topRes = execSafeGit(absRoot, ['rev-parse', '--show-toplevel']);
-    const gitRoot = topRes.ok ? path.resolve(topRes.value.trim()) : null;
+    const gitRoot = topRes.ok ? canonicalizeExistingDir(topRes.value.trim()) : null;
+    if (!savedSnap) {
+      return {
+        mode: 'no-git',
+        gitRoot,
+        headSha: null,
+        baselineRef: null,
+        changedFiles: [],
+        sessionSnapshot: null,
+        baselineError: {
+          code: 'INVALID_ARGS',
+          message: 'Requested --baseline snapshot, but no valid .versionguard/baseline.json snapshot was found.'
+        }
+      };
+    }
+    return {
+      mode: 'session-snapshot',
+      gitRoot,
+      headSha: savedSnap.gitHeadSha,
+      baselineRef: null,
+      changedFiles: [],
+      sessionSnapshot: savedSnap
+    };
+  }
+
+  const topRes = execSafeGit(absRoot, ['rev-parse', '--show-toplevel']);
+  if (!topRes.ok) {
+    if (requestedBaseline) {
+      return {
+        mode: 'no-git',
+        gitRoot: null,
+        headSha: null,
+        baselineRef: null,
+        changedFiles: [],
+        sessionSnapshot: null,
+        baselineError: {
+          code: 'INVALID_ARGS',
+          message: `Requested --baseline "${requestedBaseline}", but project is not inside a Git repository.`
+        }
+      };
+    }
     if (savedSnap) {
       return {
         mode: 'session-snapshot',
-        gitRoot,
+        gitRoot: null,
         headSha: savedSnap.gitHeadSha,
         baselineRef: null,
         changedFiles: [],
         sessionSnapshot: savedSnap
       };
     }
-  }
-
-  const topRes = execSafeGit(absRoot, ['rev-parse', '--show-toplevel']);
-  if (!topRes.ok) {
     return {
       mode: 'no-git',
       gitRoot: null,
@@ -210,10 +387,44 @@ export function collectGitBaselineContext(
       sessionSnapshot: null
     };
   }
-  const gitRoot = path.resolve(topRes.value.trim());
+  const gitRoot = canonicalizeExistingDir(topRes.value.trim());
 
-  const targetRef = requestedBaseline && requestedBaseline !== 'snapshot' ? requestedBaseline : 'HEAD';
-  const refRes = execSafeGit(gitRoot, ['rev-parse', '--verify', targetRef]);
+  // Reject explicit empty baseline string (fail-closed rather than silently falling back to HEAD)
+  if (requestedBaseline !== undefined && requestedBaseline.trim().length === 0) {
+    return {
+      mode: 'git-ref',
+      gitRoot,
+      headSha: null,
+      baselineRef: null,
+      changedFiles: [],
+      sessionSnapshot: null,
+      baselineError: {
+        code: 'INVALID_ARGS',
+        message: 'Requested --baseline reference cannot be empty.'
+      }
+    };
+  }
+
+  const explicitRefProvided = typeof requestedBaseline === 'string' && requestedBaseline.length > 0;
+  const targetRef = explicitRefProvided ? requestedBaseline : 'HEAD';
+
+  // VG-AUD-005 & SEC-03: Validate ref syntax strictly before invoking git
+  if (!isSafeGitRefSyntax(targetRef)) {
+    return {
+      mode: 'git-ref',
+      gitRoot,
+      headSha: null,
+      baselineRef: null,
+      changedFiles: [],
+      sessionSnapshot: null,
+      baselineError: {
+        code: 'INVALID_ARGS',
+        message: `Invalid Git baseline reference syntax: "${targetRef}".`
+      }
+    };
+  }
+
+  const refRes = execSafeGit(gitRoot, ['rev-parse', '--verify', '--end-of-options', `${targetRef}^{commit}`]);
   const untrackedRes = execSafeGit(gitRoot, ['ls-files', '--others', '--exclude-standard', '-z']);
   const untrackedPaths = untrackedRes.ok
     ? untrackedRes.value
@@ -223,8 +434,50 @@ export function collectGitBaselineContext(
     : [];
 
   if (!refRes.ok) {
-    // Unborn HEAD (repository initialized with 0 commits)
-    const stagedRes = execSafeGit(gitRoot, ['diff', '--cached', '--no-ext-diff', '--no-textconv', '--name-status', '-M', '-z']);
+    // VG-AUD-005: Fail CLOSED whenever an explicit --baseline ref does not resolve!
+    if (explicitRefProvided) {
+      return {
+        mode: 'git-ref',
+        gitRoot,
+        headSha: null,
+        baselineRef: null,
+        changedFiles: [],
+        sessionSnapshot: null,
+        baselineError: {
+          code: 'INVALID_ARGS',
+          message: `Git baseline reference "${targetRef}" could not be resolved in ${gitRoot} (check ref name or shallow clone depth).`
+        }
+      };
+    }
+
+    // Only classify as unborn-head when repository genuinely has 0 commits
+    const countRes = execSafeGit(gitRoot, ['rev-list', '--all', '--count']);
+    const commitCount = countRes.ok ? Number(countRes.value.trim()) : 0;
+    if (countRes.ok && commitCount > 0) {
+      return {
+        mode: 'git-head',
+        gitRoot,
+        headSha: null,
+        baselineRef: null,
+        changedFiles: [],
+        sessionSnapshot: null,
+        baselineError: {
+          code: 'GIT_ERROR',
+          message: 'HEAD could not be resolved even though repository contains commits.'
+        }
+      };
+    }
+
+    const stagedRes = execSafeGit(gitRoot, [
+      'diff',
+      '--cached',
+      '--no-ext-diff',
+      '--no-textconv',
+      '--name-status',
+      '-M',
+      '-z',
+      '--'
+    ]);
     const stagedRecords = stagedRes.ok ? parseNameStatusZ(stagedRes.value) : [];
     const seen = new Set(stagedRecords.map((r) => r.currentPath));
     const combined: ChangedFileRecord[] = [...stagedRecords];
@@ -244,7 +497,7 @@ export function collectGitBaselineContext(
   }
 
   const headSha = refRes.value.trim();
-  // `git diff --no-ext-diff --no-textconv --name-status -M30% -z <ref>` covers BOTH staged AND unstaged vs <ref>
+  // SEC-03: Explicit `--` separator after ref
   const diffRes = execSafeGit(gitRoot, [
     'diff',
     '--no-ext-diff',
@@ -252,7 +505,8 @@ export function collectGitBaselineContext(
     '--name-status',
     '-M30%',
     '-z',
-    targetRef
+    targetRef,
+    '--'
   ]);
   const diffRecords = diffRes.ok ? parseNameStatusZ(diffRes.value) : [];
   const seen = new Set(diffRecords.map((r) => r.currentPath));
@@ -263,12 +517,18 @@ export function collectGitBaselineContext(
     }
   }
 
+  const sandbox = new SandboxedFs({
+    projectRoot: absRoot,
+    extraAllowedRoots: gitRoot !== absRoot ? [gitRoot] : []
+  });
+  const paired = pairUnstagedRenames(gitRoot, targetRef, combined, sandbox);
+
   return {
     mode: targetRef === 'HEAD' ? 'git-head' : 'git-ref',
     gitRoot,
     headSha,
     baselineRef: targetRef,
-    changedFiles: combined,
+    changedFiles: paired,
     sessionSnapshot: null
   };
 }

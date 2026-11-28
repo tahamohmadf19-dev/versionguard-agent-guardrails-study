@@ -25,8 +25,48 @@ interface RawPackageLock {
   dependencies?: Record<string, { version?: unknown }>;
 }
 
+function matchesWorkspacePattern(relPosix: string, patternRaw: string): boolean {
+  const pat = patternRaw.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
+  if (!pat || pat.startsWith('!')) return false;
+  if (pat === relPosix) return true;
+  // Convert simple workspace glob (`packages/*`, `apps/**`) to regex
+  const escaped = pat
+    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*/g, '::DOUBLE_STAR::')
+    .replace(/\*/g, '[^/]+')
+    .replace(/::DOUBLE_STAR::/g, '.*');
+  return new RegExp(`^${escaped}$`).test(relPosix);
+}
+
+function isWorkspaceMember(candidateRoot: string, projectDir: string, workspacesField: unknown): boolean {
+  const patterns: string[] = Array.isArray(workspacesField)
+    ? workspacesField.filter((x): x is string => typeof x === 'string')
+    : isRecord(workspacesField) && Array.isArray(workspacesField.packages)
+      ? workspacesField.packages.filter((x): x is string => typeof x === 'string')
+      : [];
+  if (patterns.length === 0) return false;
+  const rel = path.relative(candidateRoot, projectDir).replace(/\\/g, '/');
+  if (!rel || rel.startsWith('..')) return false;
+  let matched = false;
+  for (const p of patterns) {
+    if (p.startsWith('!')) {
+      if (matchesWorkspacePattern(rel, p.slice(1))) matched = false;
+    } else if (matchesWorkspacePattern(rel, p)) {
+      matched = true;
+    }
+  }
+  return matched;
+}
+
 export function findWorkspaceRoot(projectRoot: string): string {
-  const start = path.resolve(projectRoot);
+  const resolved = path.resolve(projectRoot);
+  const start = (() => {
+    try {
+      return fs.realpathSync.native(resolved);
+    } catch {
+      return resolved;
+    }
+  })();
   let cur = start;
   while (true) {
     const pkgPath = path.join(cur, 'package.json');
@@ -34,7 +74,10 @@ export function findWorkspaceRoot(projectRoot: string): string {
       try {
         const raw = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as RawPackageJson;
         if (raw.workspaces !== undefined) {
-          return cur;
+          // VG-AUD-028: Only expand allowed root when projectRoot is itself the workspace root or a declared member
+          if (cur === start || isWorkspaceMember(cur, start, raw.workspaces)) {
+            return cur;
+          }
         }
       } catch {
         // Ignore malformed parent package.json during root walk

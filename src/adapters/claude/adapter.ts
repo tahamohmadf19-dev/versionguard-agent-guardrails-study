@@ -26,8 +26,12 @@ interface ClaudeSettingsFile {
   [key: string]: unknown;
 }
 
+// VG-AUD-004: Expanded shell command guard (advisory/defense-in-depth — not an OS sandbox)
 const RISKY_DEP_CMD_RE =
-  /\b(?:npm\s+(?:install|i|add|uninstall|rm|remove|pkg\s+set)|yarn\s+(?:add|remove)|pnpm\s+(?:add|remove))\b/i;
+  /(?:\b(?:npm\s+(?:install|i|add|uninstall|rm|remove|update|up|upgrade|pkg\s+set)|yarn\s+(?:add|remove|up|upgrade)|pnpm\s+(?:add|remove|up|update)|bun\s+(?:add|remove|install|i|update)|versionguard\s+baseline\s+(?:save|clear))\b|(?:sed\s+-i|tee\b|>{1,2}\s*|rm\s+|mv\s+)[^\n]*(?:package(?:-lock)?\.json|tsconfig(?:\.[^/\s'"]+)?\.json|versionguard\.config\.json|\.versionguard[/\\]baseline\.json))/i;
+
+const PROTECTED_POLICY_FILE_RE =
+  /^(?:package\.json|package-lock\.json|versionguard\.config\.json|tsconfig(?:\.[^/\\]+)?\.json)$/i;
 
 export async function handleClaudePostToolUse(
   rawStdin: string,
@@ -63,7 +67,8 @@ export async function handleClaudePostToolUse(
       ext === '.cts' ||
       base === 'package.json' ||
       base === 'package-lock.json' ||
-      base === 'tsconfig.json';
+      base === 'versionguard.config.json' ||
+      /^tsconfig(?:\.[^/\\]+)?\.json$/i.test(base);
     if (!relevant) return { stdout: '', exitCode: 0 };
   }
 
@@ -122,15 +127,17 @@ export function handleClaudePreToolUse(
   if (payload.tool_name === 'Write' || payload.tool_name === 'Edit' || payload.tool_name === 'MultiEdit') {
     const fp = payload.tool_input?.file_path;
     if (typeof fp === 'string') {
+      const norm = fp.replace(/\\/g, '/').toLowerCase();
       const base = path.basename(fp).toLowerCase();
-      if (base === 'package.json' || base === 'package-lock.json' || base === 'tsconfig.json') {
+      const isBaselineSnapshot = norm.endsWith('.versionguard/baseline.json') || norm === '.versionguard/baseline.json';
+      if (PROTECTED_POLICY_FILE_RE.test(base) || isBaselineSnapshot) {
         const deny: ClaudePreToolUseOutput = {
           hookSpecificOutput: {
             hookEventName: 'PreToolUse',
             permissionDecision: 'deny',
-            permissionDecisionReason: `VersionGuard policy enforcement blocked direct modification of ${base}.`,
+            permissionDecisionReason: `VersionGuard policy enforcement blocked direct modification of ${isBaselineSnapshot ? '.versionguard/baseline.json' : base}.`,
             additionalContext:
-              'Request explicit developer approval or add an allowlist entry in versionguard.config.json before modifying manifest/compiler policies.'
+              'Request explicit developer approval or commit approved changes before modifying manifest, compiler, or VersionGuard policy files.'
           }
         };
         return { stdout: JSON.stringify(deny), exitCode: 0 };
@@ -161,9 +168,9 @@ function readExistingClaudeSettings(settingsPath: string): Result<ClaudeSettings
   }
 }
 
-function writeJsonAtomic(filePath: string, data: unknown): void {
+function writeJsonAtomic(filePath: string, data: unknown, createBackup = true): void {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  if (fs.existsSync(filePath)) {
+  if (createBackup && fs.existsSync(filePath)) {
     fs.copyFileSync(filePath, `${filePath}.bak`);
   }
   const tmpPath = `${filePath}.${process.pid}.tmp`;
@@ -259,7 +266,7 @@ export function uninstallClaudeIntegration(
     }
 
     if (settingsModified) {
-      writeJsonAtomic(settingsPath, settings);
+      writeJsonAtomic(settingsPath, settings, false);
     }
   }
 
@@ -268,6 +275,15 @@ export function uninstallClaudeIntegration(
   if (fs.existsSync(skillDir)) {
     fs.rmSync(skillDir, { recursive: true, force: true });
     skillRemoved = true;
+    // VG-AUD-029: Clean up empty parent `.claude/skills` directory if no other skills remain
+    const skillsParent = path.dirname(skillDir);
+    try {
+      if (fs.existsSync(skillsParent) && fs.readdirSync(skillsParent).length === 0) {
+        fs.rmdirSync(skillsParent);
+      }
+    } catch {
+      // Ignore cleanup race
+    }
   }
 
   return ok({ settingsModified, skillRemoved });

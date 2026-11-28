@@ -170,7 +170,10 @@ function runAudit() {
       if (/(?:[A-Za-z]:[\\/]+Users[\\/]+|\/(?:mnt\/)?c\/Users\/|file:\/\/\/[A-Za-z]:\/Users\/)/i.test(line)) {
         findings.privateHostPaths.push({ file: rel, line: ln, sample: line.trim().slice(0, 140) });
       }
-      if (currentUser.length > 0 && userPathRe.test(line)) {
+      if (
+        (currentUser.length > 0 && userPathRe.test(line)) ||
+        /\/home\/(?!bench\b|user\b|runner\b|<)[A-Za-z0-9._-]+\//i.test(line)
+      ) {
         findings.machineUsernames.push({ file: rel, line: ln, sample: line.trim().slice(0, 140) });
       }
       if (
@@ -182,7 +185,10 @@ function runAudit() {
       }
       const emails = line.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? [];
       for (const em of emails) {
-        if (!/(?:example\.com|example\.org|versionguard\.local|users\.noreply\.github\.com|a@b\.com)/i.test(em)) {
+        if (
+          !/^VG-[A-Z]+-\d{3}@/i.test(em) &&
+          !/(?:example\.com|example\.org|versionguard\.local|users\.noreply\.github\.com|a@b\.com)/i.test(em)
+        ) {
           findings.nonSyntheticEmails.push({ file: rel, line: ln, email: em });
         }
       }
